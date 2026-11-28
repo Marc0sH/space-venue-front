@@ -6,9 +6,11 @@ import { etiquetaEstadoCuenta, etiquetaRol } from '../../models/user.model';
 import { mensajeDeError } from '../../common/http-error';
 import { UserCommentsList } from '../user-comments-list/user-comments-list';
 import { Notificationservice } from '../user-notifications/notificationservice';
+import { MercadoPago } from '../../mercadopago/mercadopago';
+import { DatePipe } from '@angular/common';
 
 @Component({
-  imports: [RouterLink, UserCommentsList],
+  imports: [RouterLink, UserCommentsList, DatePipe],
   selector: 'app-user-profile',
   styleUrl: './user-profile.css',
   templateUrl: './user-profile.html',
@@ -51,6 +53,43 @@ export class UserProfile {
       error: (err) => {
         this.offererRequestError.set(mensajeDeError(err, 'No se pudo enviar la solicitud'));
         this.requestingOfferer.set(false);
+      }
+    });
+  }
+
+  // ---- Cuenta de Mercado Pago (solo oferentes y admins, en su propio perfil) ----
+  private mercadoPago = inject(MercadoPago);
+  protected readonly mpStatus = this.mercadoPago.accountStatus();
+  protected readonly mpConnecting = signal(false);
+  protected readonly mpConfirmingDisconnect = signal(false);
+  protected readonly mpDisconnecting = signal(false);
+  protected readonly mpError = signal<string | null>(null);
+
+  //Pide al back la URL de autorización y redirige a Mercado Pago. Al volver, se completa en /mercadopago/callback
+  connectMercadoPago() {
+    this.mpConnecting.set(true);
+    this.mpError.set(null);
+    this.mercadoPago.getAuthorizationUrl().subscribe({
+      next: ({ url }) => { window.location.href = url; },
+      error: (err) => {
+        this.mpError.set(mensajeDeError(err, 'No se pudo iniciar la conexión con Mercado Pago'));
+        this.mpConnecting.set(false);
+      }
+    });
+  }
+
+  disconnectMercadoPago() {
+    this.mpDisconnecting.set(true);
+    this.mpError.set(null);
+    this.mercadoPago.disconnect().subscribe({
+      next: () => {
+        this.mpDisconnecting.set(false);
+        this.mpConfirmingDisconnect.set(false);
+        this.mpStatus.reload();
+      },
+      error: (err) => {
+        this.mpError.set(mensajeDeError(err, 'No se pudo desconectar la cuenta'));
+        this.mpDisconnecting.set(false);
       }
     });
   }

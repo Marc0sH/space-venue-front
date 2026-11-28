@@ -23,6 +23,8 @@ import { ReservationDetails } from './reservations/reservation-details/reservati
 import { ReservationOwnerList } from './reservations/reservation-owner-list/reservation-owner-list';
 import { formularioGuard } from './guard/formulario-guard';
 import { CancellationPolicyPage } from './cancellation-policy-page/cancellation-policy-page';
+import { MercadopagoCallback } from './mercadopago/mercadopago-callback/mercadopago-callback';
+import { PaymentResult } from './reservations/payment-result/payment-result';
 
 
 export const routes: Routes = [
@@ -46,5 +48,7 @@ export const routes: Routes = [
     {path: 'admin/usuarios', component: AdminUsers, canActivate: [adminGuard]},
     {path: 'admin/usuarios/:id', component: UserProfile, canActivate: [adminGuard]},
     {path: 'politica-de-cancelacion', component: CancellationPolicyPage},
+    {path: 'mercadopago/callback', component: MercadopagoCallback, canActivate: [publicadorGuard]},
+    {path: 'pago/resultado', component: PaymentResult, canActivate: [logInGuard]},
     {path:'**', component: NotFound}
 ];

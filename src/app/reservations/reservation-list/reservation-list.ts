@@ -35,6 +35,7 @@ export class ReservationList {
   protected readonly quickStatuses = [
     { value: '', label: 'Todas' },
     { value: 'TENTATIVE', label: 'Pendientes' },
+    { value: 'PENDING_PAYMENT', label: 'Esperando pago' },
     { value: 'CONFIRMED', label: 'Confirmadas' },
     { value: 'IN_PROGRESS', label: 'En curso' },
     { value: 'COMPLETED', label: 'Completadas' },

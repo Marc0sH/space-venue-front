@@ -8,6 +8,15 @@
     </div>
 } @else {
     <section class="spaces-section">
+        @if (sinMercadoPago()) {
+            <div class="mp-warning" role="alert">
+                <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+                <p>
+                    Tus espacios no se muestran ni se pueden reservar hasta que conectes tu cuenta de Mercado Pago.
+                    <a routerLink="/perfil">Conectala desde tu perfil</a>.
+                </p>
+            </div>
+        }
         <app-space-filter (ordenSalida)="cambiarOrden($event)"></app-space-filter>
  
         @if (errorBaja()) {

@@ -18,20 +18,24 @@ export interface ReservationComplete {
     refundAmount?: number | null,
     //true si tiene un pago aprobado (lo calcula el back al leer la reserva)
     paid?: boolean | null,
-    //true mientras el reintegro al cliente no se haya hecho (todavía no es automático)
+    //true mientras el reintegro al cliente no se haya hecho en Mercado Pago (se reintenta solo)
     refundPending?: boolean | null,
+    //Hasta cuándo puede pagar el cliente una reserva PENDING_PAYMENT (hora argentina). null en los demás estados
+    paymentDeadline?: string | null,
     isActive: boolean,
     consumer: UserComplete,
     space: Space,
     servicesSelected: ServiceSpace[]
 }
 
-export type CancellationReason = 'CLIENT' | 'OWNER' | 'EXPIRED' | 'PAYMENT_REJECTED' | 'PLATFORM';
+export type CancellationReason = 'CLIENT' | 'OWNER' | 'EXPIRED' | 'PAYMENT_REJECTED' | 'PAYMENT_EXPIRED' | 'PLATFORM';
 
 //Texto del estado de una reserva; en las canceladas incluye el motivo
 export function etiquetaEstadoReserva(r: Pick<ReservationComplete, 'status' | 'cancellationReason' | 'paid'> | undefined): string {
     switch (r?.status) {
-        case 'CONFIRMED': return r.paid ? 'Confirmada y pagada' : 'Confirmada';
+        //Desde la integración con Mercado Pago, CONFIRMED significa pagada
+        case 'CONFIRMED': return 'Confirmada';
+        case 'PENDING_PAYMENT': return 'Esperando el pago';
         case 'REJECTED': return 'Rechazada';
         case 'TENTATIVE': return 'En espera de validación';
         case 'COMPLETED': return 'Completada';
@@ -42,6 +46,7 @@ export function etiquetaEstadoReserva(r: Pick<ReservationComplete, 'status' | 'c
                 case 'OWNER': return 'Cancelada por el dueño';
                 case 'EXPIRED': return 'Cancelada: no se confirmó a tiempo';
                 case 'PAYMENT_REJECTED': return 'Cancelada: pago rechazado';
+                case 'PAYMENT_EXPIRED': return 'Cancelada: no se pagó a tiempo';
                 case 'PLATFORM': return 'Cancelada por la plataforma';
                 default: return 'Cancelada'; //Canceladas antes de que existiera el motivo
             }
@@ -51,11 +56,11 @@ export function etiquetaEstadoReserva(r: Pick<ReservationComplete, 'status' | 'c
 
 //Lo que cambia en una reserva al aceptarla, rechazarla o cancelarla (lo emite reservation-card)
 export type ReservationChange = Pick<ReservationComplete, 'status'> & Partial<Pick<ReservationComplete,
-    'cancellationReason' | 'refundPercentage' | 'refundAmount' | 'refundPending'>>;
+    'cancellationReason' | 'refundPercentage' | 'refundAmount' | 'refundPending' | 'paymentDeadline'>>;
 
 export interface NewReservation extends Omit<ReservationComplete,
     'id' | 'consumer' | 'space' | 'servicesSelected' | 'cancellationReason'
-    | 'refundPercentage' | 'refundAmount' | 'refundPending' | 'paid'> {
+    | 'refundPercentage' | 'refundAmount' | 'refundPending' | 'paid' | 'paymentDeadline'> {
   idConsumer: number;
   idSpace: number;
   idServicesSelect: number[];
@@ -91,7 +96,7 @@ export interface ReservationCalendarEntry {
     id: number | null,
     fromDate: string,
     untilDate: string,
-    status: 'TENTATIVE' | 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED',
+    status: 'TENTATIVE' | 'PENDING_PAYMENT' | 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED',
     title: string | null,
     consumerName: string | null
 }

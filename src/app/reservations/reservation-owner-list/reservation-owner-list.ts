@@ -51,6 +51,7 @@ export class ReservationOwnerList {
   readonly quickStatuses = [
     { value: '', label: 'Todas' },
     { value: 'TENTATIVE', label: 'Pendientes' },
+    { value: 'PENDING_PAYMENT', label: 'Esperando pago' },
     { value: 'CONFIRMED', label: 'Confirmadas' },
     { value: 'IN_PROGRESS', label: 'En curso' },
     { value: 'COMPLETED', label: 'Completadas' },
@@ -222,6 +223,7 @@ export class ReservationOwnerList {
       case 'COMPLETED':
         return 'badge-success';
       case 'TENTATIVE':
+      case 'PENDING_PAYMENT':
         return 'badge-warning';
       case 'IN_PROGRESS':
         return 'badge-info';
@@ -246,7 +248,7 @@ export class ReservationOwnerList {
         if (entry.status === 'CONFIRMED' || entry.status === 'IN_PROGRESS') {
           return 'CONFIRMED';
         }
-        if (entry.status === 'TENTATIVE') {
+        if (entry.status === 'TENTATIVE' || entry.status === 'PENDING_PAYMENT') {
           hasTentative = true;
         }
       }

@@ -30,6 +30,7 @@ const MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio',
 
 const STATUS_LABELS: Record<ReservationCalendarEntry['status'], string> = {
   TENTATIVE: 'Pendiente',
+  PENDING_PAYMENT: 'Esperando pago',
   CONFIRMED: 'Confirmada',
   IN_PROGRESS: 'En curso',
   COMPLETED: 'Finalizada',

@@ -11,7 +11,12 @@ export interface CancellationRefund {
     paid: boolean;
     refundPercentage: number;
     refundAmount: number;
+    //Parte de la comisión de la plataforma que no se devuelve (solo cuando cancela el cliente)
+    commissionRetained?: number;
 }
+
+// Comisión de la plataforma sobre cada pago (MP_MARKETPLACE_FEE_PERCENT en el back)
+export const COMISION_PLATAFORMA = 10;
 
 const formatoPesos = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' });
 
