@@ -4,9 +4,11 @@ import { Spaceservice } from '../spaceservice';
 import { etiquetaEstadoEspacio, Space } from '../../models/space.model';
 import { SpaceFilter } from '../space-filter/space-filter';
 import { mensajeDeError } from '../../common/http-error';
+import { RouterLink } from '@angular/router';
+import { MercadoPago } from '../../mercadopago/mercadopago';
 
 @Component({
-  imports: [Spacescard, SpaceFilter],
+  imports: [Spacescard, SpaceFilter, RouterLink],
   selector: 'app-list-my-spaces',
   styleUrl: './list-my-spaces.css',
   templateUrl: './list-my-spaces.html',
@@ -17,6 +19,10 @@ export class ListMySpaces {
   error = signal<string | null>(null);
   cargando = signal<boolean>(true);
   readonly embedded = input(false)
+
+  //Sin cuenta de Mercado Pago conectada los espacios no se muestran ni se pueden reservar
+  protected readonly mpStatus = inject(MercadoPago).accountStatus()
+  protected readonly sinMercadoPago = computed(() => this.mpStatus.hasValue() && !this.mpStatus.value().connected)
 
 
   readonly orden = signal('Sin ordenar');

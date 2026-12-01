@@ -1,0 +1,25 @@
+<section class="callback">
+    @switch (estado()) {
+        @case ('procesando') {
+            <span class="material-symbols-outlined icon" aria-hidden="true">hourglass_top</span>
+            <h2>Conectando tu cuenta de Mercado Pago...</h2>
+        }
+        @case ('ok') {
+            <span class="material-symbols-outlined icon ok" aria-hidden="true">check_circle</span>
+            <h2>¡Cuenta conectada!</h2>
+            <p>Desde ahora tus espacios se muestran y se pueden reservar. Los pagos se acreditan en tu cuenta de Mercado Pago.</p>
+            <div class="actions">
+                <a routerLink="/espacios/espaciospropios" class="primaryBtn">Ver mis espacios</a>
+                <a routerLink="/perfil" class="secondaryBtn">Ir a mi perfil</a>
+            </div>
+        }
+        @case ('error') {
+            <span class="material-symbols-outlined icon fail" aria-hidden="true">error</span>
+            <h2>No se pudo conectar la cuenta</h2>
+            <p role="alert">{{ mensaje() }}</p>
+            <div class="actions">
+                <a routerLink="/perfil" class="primaryBtn">Volver a mi perfil</a>
+            </div>
+        }
+    }
+</section>

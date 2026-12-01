@@ -11,7 +11,7 @@
             </div>
 
             <p class="status"
-                [class.tentative]="reservation.value()?.status === 'TENTATIVE'"
+                [class.tentative]="reservation.value()?.status === 'TENTATIVE' || reservation.value()?.status === 'PENDING_PAYMENT'"
                 [class.accepted]="reservation.value()?.status === 'CONFIRMED' || reservation.value()?.status === 'COMPLETED'"
                 [class.negative]="reservation.value()?.status === 'REJECTED' || reservation.value()?.status === 'CANCELLED'"
                  [class.progress]="reservation.value()?.status === 'IN_PROGRESS'">
@@ -40,15 +40,29 @@
 
             @if (puedePagar()) {
                 <section class="reservation-actions" aria-label="Pagar reserva">
-                    <p class="actions-text">El dueño confirmó tu reserva. Pagala para asegurarla.</p>
+                    <p class="actions-text">
+                        El dueño aceptó tu reserva. Pagala para confirmarla
+                        @if (plazoPago(); as plazo) {
+                            antes del <strong>{{ plazo | date:'dd/MM/yyyy HH:mm' }}</strong>; si no, se cancela.
+                        }
+                    </p>
                     <div class="actions-buttons">
                         <button class="action-button accept-button" type="button" [disabled]="pagando()" (click)="onPay()">
-                            {{ pagando() ? 'Procesando...' : 'Pagar (simulado)' }}
+                            {{ pagando() ? 'Redirigiendo a Mercado Pago...' : 'Pagar con Mercado Pago' }}
                         </button>
                     </div>
                     @if (pagoError()) {
                         <p class="action-error" role="alert">{{ pagoError() }}</p>
                     }
+                </section>
+            } @else if (esperandoPago() && esDuenio()) {
+                <section class="reservation-actions" aria-label="Esperando el pago">
+                    <p class="actions-text">
+                        Aceptaste la reserva. Se confirma cuando el cliente la pague
+                        @if (plazoPago(); as plazo) {
+                            (tiene hasta el <strong>{{ plazo | date:'dd/MM/yyyy HH:mm' }}</strong>; si no paga, se cancela y el horario queda libre).
+                        }
+                    </p>
                 </section>
             }
         </section>

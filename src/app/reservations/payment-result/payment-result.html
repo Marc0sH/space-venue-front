@@ -1,0 +1,41 @@
+<section class="callback">
+    @switch (estado()) {
+        @case ('esperando') {
+            <span class="material-symbols-outlined icon" aria-hidden="true">hourglass_top</span>
+            <h2>Estamos confirmando tu pago...</h2>
+            <p>Mercado Pago nos avisa en unos segundos. No cierres esta página.</p>
+        }
+        @case ('confirmada') {
+            <span class="material-symbols-outlined icon ok" aria-hidden="true">check_circle</span>
+            <h2>¡Pago recibido!</h2>
+            <p>Tu reserva está confirmada.</p>
+            <div class="actions">
+                <a [routerLink]="['/reservas', idReserva()]" class="primaryBtn">Ver la reserva</a>
+                <a routerLink="/reservas" class="secondaryBtn">Mis reservas</a>
+            </div>
+        }
+        @case ('demora') {
+            <span class="material-symbols-outlined icon" aria-hidden="true">schedule</span>
+            <h2>El pago se está procesando</h2>
+            <p>Todavía no recibimos la confirmación de Mercado Pago. Cuando llegue, la reserva va a pasar a "Confirmada" y te va a llegar una notificación.</p>
+            <div class="actions">
+                <a [routerLink]="['/reservas', idReserva()]" class="primaryBtn">Ver la reserva</a>
+            </div>
+        }
+        @case ('rechazado') {
+            <span class="material-symbols-outlined icon fail" aria-hidden="true">error</span>
+            <h2>El pago no se completó</h2>
+            <p>Podés volver a intentarlo antes de que venza el plazo de pago de la reserva.</p>
+            <div class="actions">
+                <a [routerLink]="['/reservas', idReserva()]" class="primaryBtn">Volver a la reserva</a>
+            </div>
+        }
+        @case ('sin-datos') {
+            <span class="material-symbols-outlined icon fail" aria-hidden="true">help</span>
+            <h2>No encontramos el pago</h2>
+            <div class="actions">
+                <a routerLink="/reservas" class="primaryBtn">Mis reservas</a>
+            </div>
+        }
+    }
+</section>

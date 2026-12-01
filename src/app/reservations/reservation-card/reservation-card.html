@@ -14,7 +14,7 @@
                 <a class="space-name" [routerLink]="['/espacios', reservation().space.idSpace]">{{ reservation().space.nameSpace }}</a>
 
                 <p class="status"
-                    [class.tentative]="reservation().status === 'TENTATIVE'"
+                    [class.tentative]="reservation().status === 'TENTATIVE' || reservation().status === 'PENDING_PAYMENT'"
                     [class.accepted]="reservation().status === 'CONFIRMED' || reservation().status === 'COMPLETED'"
                     [class.negative]="reservation().status === 'REJECTED' || reservation().status === 'CANCELLED'"
                     [class.progress]="reservation().status === 'IN_PROGRESS'">
@@ -56,6 +56,15 @@
             @if (reservation().status === 'TENTATIVE' && !esDuenio()) {
                 <p class="actions-note">Esperando la respuesta del dueño del espacio.</p>
             }
+            @if (plazoPago(); as plazo) {
+                <p class="actions-note">
+                    @if (esDuenio()) {
+                        Esperando el pago del cliente hasta el {{ plazo }}.
+                    } @else {
+                        Pagala antes del {{ plazo }} para confirmarla; si no, se cancela.
+                    }
+                </p>
+            }
 
             <div class="actions-buttons">
                 @if (esDuenio() && reservation().status === 'TENTATIVE') {
@@ -69,16 +78,15 @@
                     <button class="action-button cancel-button" type="button" [disabled]="isUpdating()" (click)="openCancelConfirmation()">Cancelar solicitud</button>
                 }
 
-                @if (reservation().status === 'CONFIRMED') {
-                    <button class="action-button cancel-button" type="button" [disabled]="isUpdating()" (click)="openCancelConfirmation()">Cancelar reserva</button>
+                @if (reservation().status === 'CONFIRMED' || reservation().status === 'PENDING_PAYMENT') {
+                    <button class="action-button cancel-button" type="button" [disabled]="isUpdating() || pagando()" (click)="openCancelConfirmation()">Cancelar reserva</button>
+                }
 
-                    <!-- Todavía sin funcionalidad: se conecta cuando se integre Mercado Pago -->
-                    @if (!esDuenio() && !reservation().paid) {
-                        <button class="action-button pay-button" type="button" title="Próximamente">
-                            <span class="material-symbols-outlined" aria-hidden="true">payments</span>
-                            Pagar con Mercado Pago
-                        </button>
-                    }
+                @if (!esDuenio() && reservation().status === 'PENDING_PAYMENT') {
+                    <button class="action-button pay-button" type="button" [disabled]="pagando()" (click)="onPay()">
+                        <span class="material-symbols-outlined" aria-hidden="true">payments</span>
+                        {{ pagando() ? 'Redirigiendo...' : 'Pagar con Mercado Pago' }}
+                    </button>
                 }
 
                 @if (!esDuenio() && (reservation().status === 'COMPLETED' || reservation().status === 'CANCELLED' || reservation().status === 'REJECTED')) {

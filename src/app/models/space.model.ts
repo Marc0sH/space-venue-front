@@ -22,7 +22,8 @@ export interface Space{
     deletedByOwner: boolean,
     //Por qué está inactivo (ESpaceDeactivationReason en el back). null si está activo
     deactivationReason: SpaceDeactivationReason | null,
-    //false si el dueño está dado de baja o ya no es oferente: el espacio queda oculto y no se puede reservar aunque isActive sea true
+    //false si el dueño está dado de baja, ya no es oferente o no tiene su cuenta de Mercado Pago conectada:
+    //el espacio queda oculto y no se puede reservar aunque isActive sea true
     ownerAvailable: boolean,
     services: ServiceSpace[]
 }
@@ -39,7 +40,7 @@ export type SpaceDeactivationReason = 'OWNER_DELETED' | 'OWNER_PAUSED' | 'ADMIN'
 
 //Texto del estado de un espacio para mostrar en la tabla del admin y en las tarjetas
 export function etiquetaEstadoEspacio(s: Pick<Space, 'isActive' | 'deactivationReason' | 'ownerAvailable'>): string {
-    if (s.isActive) return s.ownerAvailable === false ? 'Oculto: dueño no disponible' : 'Activo';
+    if (s.isActive) return s.ownerAvailable === false ? 'Oculto: dueño no disponible o sin Mercado Pago' : 'Activo';
     switch (s.deactivationReason) {
         case 'OWNER_DELETED': return 'Eliminado por el dueño';
         case 'OWNER_PAUSED': return 'Pausado'

@@ -66,26 +66,29 @@ export class ReservationDetails {
     return r?.status === 'CANCELLED' && r.refundPercentage != null ? r : null;
   });
 
-  //PAGO SIMULADO (hasta integrar Mercado Pago): el cliente puede pagar su reserva una vez que el dueño la confirmó
-  protected readonly puedePagar = computed(() =>
-    this.esCliente() && this.reservation.value()?.status === 'CONFIRMED' && !this.reservation.value()?.paid
-  )
+  //Aceptada por el dueño y esperando el pago. Plazo de pago (hora argentina) o null
+  protected readonly esperandoPago = computed(() => this.reservation.value()?.status === 'PENDING_PAYMENT')
+  protected readonly plazoPago = computed(() => this.reservation.value()?.paymentDeadline ?? null)
+
+  //El cliente paga con Mercado Pago una vez que el dueño aceptó la reserva, hasta el plazo de pago
+  protected readonly puedePagar = computed(() => this.esCliente() && this.esperandoPago())
   protected readonly pagando = signal(false)
   protected readonly pagoError = signal('')
 
+  //Crea el pago en el back y redirige al checkout de Mercado Pago. Al terminar, Mercado Pago vuelve a /pago/resultado
   onPay() {
     const r = this.reservation.value()
     if (!r || this.pagando()) return
     this.pagando.set(true)
     this.pagoError.set('')
-    this.reservationService.simulatePayment(r.id).subscribe({
-      next: () => {
-        this.pagando.set(false)
-        this.reservation.reload() //la etiqueta pasa a "Confirmada y pagada" y el botón desaparece
+    this.reservationService.checkout(r.id).subscribe({
+      next: ({ initPoint }) => {
+        window.location.href = initPoint
       },
       error: (error: unknown) => {
-        this.pagoError.set(mensajeDeError(error, 'No se pudo registrar el pago'))
+        this.pagoError.set(mensajeDeError(error, 'No se pudo iniciar el pago'))
         this.pagando.set(false)
+        this.reservation.reload()
       },
     })
   }

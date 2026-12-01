@@ -81,8 +81,36 @@ export class ReservationCard {
     const r = this.reservation()
     if (r.paid) return 'Total abonado'
     if (r.status === 'TENTATIVE') return 'Presupuesto estimado'
+    if (r.status === 'PENDING_PAYMENT') return 'A pagar'
     return 'Precio total'
   })
+
+  //Plazo de pago de una reserva aceptada por el dueño. Ej: "28 nov, 15:00"
+  protected readonly plazoPago = computed(() => {
+    const plazo = this.reservation().paymentDeadline
+    if (this.reservation().status !== 'PENDING_PAYMENT' || !plazo) return null
+    const d = new Date(plazo)
+    return `${ReservationCard.fechaCortaFmt.format(d)}, ${ReservationCard.horaFmt.format(d)}`
+  })
+
+  // ---- Pago con Mercado Pago ----
+  protected readonly pagando = signal(false)
+
+  //Crea el pago en el back y redirige al checkout de Mercado Pago. Al terminar, Mercado Pago vuelve a /pago/resultado
+  onPay(){
+    if (this.pagando()) return
+    this.pagando.set(true)
+    this.actionError.set('')
+    this.reservationService.checkout(this.reservation().id).subscribe({
+      next: ({ initPoint }) => {
+        window.location.href = initPoint
+      },
+      error: (error: unknown) => {
+        this.actionError.set(mensajeDeError(error, 'No se pudo iniciar el pago'))
+        this.pagando.set(false)
+      }
+    })
+  }
 
   //Reserva cancelada estando pagada: tiene guardado el resultado de la política de cancelación
   protected readonly reembolso = computed(() => {
@@ -95,6 +123,7 @@ export class ReservationCard {
     const status = this.reservation().status
     switch (status) {
       case 'TENTATIVE':
+      case 'PENDING_PAYMENT':
       case 'CONFIRMED':
         return true
       case 'COMPLETED':
@@ -121,7 +150,8 @@ export class ReservationCard {
   }
 
   onAccept(){
-    this.updateStatus('CONFIRMED', id => this.reservationService.confirmReservation(id))
+    //Al aceptar, la reserva queda esperando el pago del cliente (pasa a CONFIRMED cuando paga)
+    this.updateStatus('PENDING_PAYMENT', id => this.reservationService.confirmReservation(id))
   }
 
   openCancelConfirmation(){
@@ -180,6 +210,7 @@ export class ReservationCard {
           refundPercentage: actualizada?.refundPercentage ?? null,
           refundAmount: actualizada?.refundAmount ?? null,
           refundPending: actualizada?.refundPending ?? null,
+          paymentDeadline: actualizada?.paymentDeadline ?? null,
         })
       },
       error: (error: unknown) => {
