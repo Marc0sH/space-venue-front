@@ -1,4 +1,4 @@
-import { ServiceSpace } from "./service.model";
+import { SelectServiceInput, ServiceSpace } from "./service.model";
 import { Space } from "./space.model";
 import { UserComplete } from "./user.model";
 
@@ -63,7 +63,6 @@ export interface NewReservation extends Omit<ReservationComplete,
     | 'refundPercentage' | 'refundAmount' | 'refundPending' | 'paid' | 'paymentDeadline'> {
   idConsumer: number;
   idSpace: number;
-  idServicesSelect: number[];
 }
 
 export function VoidNewReservation(idSpace : number, idConsumer: number) {
@@ -77,8 +76,7 @@ export function VoidNewReservation(idSpace : number, idConsumer: number) {
         createdAt: new Date(),
         isActive: false,
         idConsumer: idConsumer,
-        idSpace: idSpace,
-        idServicesSelect: []
+        idSpace: idSpace
     }
 }
 
@@ -86,6 +84,7 @@ export type ReservationFormModel = Omit<NewReservation, 'fromDate' | 'untilDate'
   fromDate: string;
   durationHours: number;
   durationMinutes: number;
+  servicesSelected: SelectServiceInput[];
 };
 
 export type ReservationForServicesSelected = Omit<ReservationComplete, 'servicesSelected'>

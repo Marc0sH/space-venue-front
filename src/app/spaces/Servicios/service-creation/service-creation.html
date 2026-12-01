@@ -13,11 +13,27 @@
             
         </div>
 
+        <div class="accumulable">
+            <label class="check-label">
+                <input type="checkbox" [formField]="serviceForm.accumulable">
+                Permitir contratar más de una unidad
+            </label>
+
+            @if (serviceModel().accumulable) {
+                <div>
+                    <label for="maxQuantity">Máximo por reserva</label>
+                    <input id="maxQuantity" type="number" step="1" (keydown.enter)="$event.preventDefault(); addService()" [formField]="serviceForm.maxQuantity">
+                    <small class="help">Cuántas unidades puede pedir un cliente en una misma reserva.</small>
+                </div>
+            }
+        </div>
+
         <button type="button" (click)="addService()">Agregar servicio</button>
 
         @if (showErrors()) {
             <app-form-error-message [campo]="serviceForm.description()"></app-form-error-message>
             <app-form-error-message [campo]="serviceForm.price()"></app-form-error-message>
+            <app-form-error-message [campo]="serviceForm.maxQuantity()"></app-form-error-message>
         }
     </div>
 </section>

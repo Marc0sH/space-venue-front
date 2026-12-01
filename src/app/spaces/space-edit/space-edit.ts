@@ -172,7 +172,7 @@ export class SpaceEdit {
       return;
     }
     this.errorServicios.set('');
-    this.serviciosNuevos.update(lista => [...lista, { description: descripcion, price: servicio.price }]);
+    this.serviciosNuevos.update(lista => [...lista, { description: descripcion, price: servicio.price, maxQuantity: servicio.maxQuantity ?? 1 }]);
   }
 
   quitarServicioNuevo(index: number) {
@@ -233,7 +233,7 @@ export class SpaceEdit {
     const imagenesSubida = this.procesar(this.nuevas(), img => this.spaceService.uploadImage(idSpace, img.file), 'subir la imagen');
     const serviciosBorrado = this.procesar([...this.serviciosAEliminar()], id => this.serviciosService.deleteServicio(idSpace, id), 'eliminar el servicio');
     const serviciosAlta = this.procesar(this.serviciosNuevos(),
-      s => this.serviciosService.postServicio({ description: s.description, price: s.price, isActive: true, idSpace }), 'agregar el servicio');
+      s => this.serviciosService.postServicio({ description: s.description, price: s.price, isActive: true, idSpace, maxQuantity: s.maxQuantity ?? 1 }), 'agregar el servicio');
 
     return concat(imagenesBorrado, imagenesSubida, serviciosBorrado, serviciosAlta).pipe(
       toArray(),

@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { Reservation } from '../reservation';
 import { Session } from '../../auth/session/session';
 import { ReservationFormModel, VoidNewReservation } from '../../models/reservation.model';
+import { SelectServiceInput, ServiceSpace } from '../../models/service.model';
 import { form, FormField, max, min, required, validate } from '@angular/forms/signals';
 import { Space } from '../../models/space.model';
 import { CurrencyPipe, DatePipe } from '@angular/common';
@@ -19,7 +20,7 @@ const INITIAL_RESERVATION_FIELDS = {
   fromDate: '',
   durationHours: 1,
   durationMinutes: 0,
-  idServicesSelect: [] as number[],
+  servicesSelected: [] as SelectServiceInput[],
 };
 
 @Component({
@@ -42,7 +43,8 @@ export class ReservationCreate {
     ...VoidNewReservation(-1, this.session.session()?.consumerId ?? -1),
     fromDate: '',
     durationHours: 1,
-    durationMinutes: 0
+    durationMinutes: 0,
+    servicesSelected: []
   })
 
   /** Servicios activos del espacio, que son los que se pueden contratar. */
@@ -138,47 +140,58 @@ export class ReservationCreate {
   private readonly savedModel = signal({ ...INITIAL_RESERVATION_FIELDS })
 
   hasUnsavedChanges(): boolean {
-    const { title, description, fromDate, durationHours, durationMinutes, idServicesSelect } = this.model();
+    const { title, description, fromDate, durationHours, durationMinutes, servicesSelected } = this.model();
     return hasChangedFrom(
-      { title, description, fromDate, durationHours, durationMinutes, idServicesSelect },
+      { title, description, fromDate, durationHours, durationMinutes, servicesSelected },
       this.savedModel(),
     );
   }
 
   finalPrice = computed(() => {
     const space = this.spaceToReserve.value();
-    const { idServicesSelect } = this.model();
+    const { servicesSelected } = this.model();
 
     if (!space || !this.untilDate()) {
       return 0;
     }
 
     const hours = this.durationInMinutes() / 60;
-    const selectedIds = new Set(idServicesSelect);
 
-    const servicesTotal = space.services
-      .filter(service => service.isActive && selectedIds.has(service.id))
-      .reduce((total, service) => total + service.price, 0);
+    // Cada servicio suma precio unitario × cantidad elegida
+    const servicesTotal = servicesSelected.reduce((total, selection) => {
+      const service = space.services.find(s => s.id === selection.idService && s.isActive);
+      return service ? total + service.price * selection.quantity : total;
+    }, 0);
 
     return space.basePrice * hours + servicesTotal;
   });
 
-  onServiceToggle(serviceId: number, event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
+  /** Unidades elegidas de un servicio (0 si no está elegido). */
+  quantityOf(serviceId: number): number {
+    return this.model().servicesSelected.find(s => s.idService === serviceId)?.quantity ?? 0;
+  }
 
+  /** Máximo por reserva de un servicio (1 = no acumulable). */
+  maxOf(service: ServiceSpace): number {
+    return service.maxQuantity ?? 1;
+  }
+
+  private setQuantity(service: ServiceSpace, quantity: number): void {
+    const q = Math.max(0, Math.min(quantity, this.maxOf(service)));
     this.model.update(reservation => {
-      const selectedIds = new Set(reservation.idServicesSelect);
-
-      if (checked) {
-        selectedIds.add(serviceId);
-      } else {
-        selectedIds.delete(serviceId);
-      }
-
-      return { ...reservation, idServicesSelect: [...selectedIds] };
+      const rest = reservation.servicesSelected.filter(s => s.idService !== service.id);
+      return { ...reservation, servicesSelected: q > 0 ? [...rest, { idService: service.id, quantity: q }] : rest };
     });
+  }
 
-    this.formReservation.idServicesSelect().markAsTouched();
+  /** Servicios no acumulables: agrega o quita. */
+  toggleService(service: ServiceSpace): void {
+    this.setQuantity(service, this.quantityOf(service.id) > 0 ? 0 : 1);
+  }
+
+  /** Servicios acumulables: suma o resta unidades dentro del máximo. */
+  changeQuantity(service: ServiceSpace, delta: number): void {
+    this.setQuantity(service, this.quantityOf(service.id) + delta);
   }
 
   onSubmit(event: Event){
@@ -192,7 +205,8 @@ export class ReservationCreate {
       return;
     }
 
-    const { durationHours, durationMinutes, ...reservation } = submittedModel;
+    // servicesSelected no se manda al crear: se registran después con insertServicesSelected
+    const { durationHours, durationMinutes, servicesSelected, ...reservation } = submittedModel;
     const untilDate = this.untilDate();
 
     if (!untilDate) {
@@ -208,14 +222,14 @@ export class ReservationCreate {
     }).subscribe({
       next: response => {
         console.log("La reserva fue creada con éxito: " + response);
-        const { title, description, fromDate, idServicesSelect } = submittedModel;
+        const { title, description, fromDate } = submittedModel;
         this.savedModel.set({
           title,
           description,
           fromDate,
           durationHours: submittedModel.durationHours,
           durationMinutes: submittedModel.durationMinutes,
-          idServicesSelect,
+          servicesSelected,
         });
 
         // Se redirige al detalle de la reserva recién creada una vez guardados los servicios,
@@ -225,7 +239,12 @@ export class ReservationCreate {
           this.router.navigate(['/reservas', response.id])
         }
 
-        this.reservationService.insertServicesSelected(response.id, submittedModel.idServicesSelect).subscribe({
+        if (servicesSelected.length === 0) {
+          irAlDetalle();
+          return;
+        }
+
+        this.reservationService.insertServicesSelected(response.id, servicesSelected).subscribe({
           next: (res) => {
             console.log("Los servicios se ingresaron con éxito");
             irAlDetalle();

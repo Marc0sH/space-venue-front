@@ -111,8 +111,8 @@
                 @if (serviceSelected.hasValue()) {
                     @for (s of serviceSelected.value(); track s.id) {
                         <div class="service-item">
-                            <p>{{ s.descriptionFrozen }}</p>
-                            <p>{{ s.priceAtReservation | currency:'ARS':'symbol':'1.2-2' }}</p>
+                            <p>{{ (s.quantity ?? 1) > 1 ? s.quantity + ' × ' : '' }}{{ s.descriptionFrozen }}</p>
+                            <p>{{ s.priceAtReservation * (s.quantity ?? 1) | currency:'ARS':'symbol':'1.2-2' }}</p>
                         </div>
                     } @empty {
                         <p>No hay servicios seleccionados</p>
