@@ -99,14 +99,14 @@
                         <ul class="lista-servicios">
                             @for (servicio of serviciosGuardados(); track servicio.id) {
                                 <li>
-                                    <span>{{ servicio.description }} — ${{ servicio.price }}</span>
+                                    <span>{{ servicio.description }} — ${{ servicio.price }}@if ((servicio.maxQuantity ?? 1) > 1) { · hasta {{ servicio.maxQuantity }} por reserva}</span>
                                     <button type="button" class="quitar" (click)="marcarServicioParaEliminar(servicio.id)" [disabled]="guardando()"
                                         [attr.aria-label]="'Eliminar ' + servicio.description">✕</button>
                                 </li>
                             }
                             @for (servicio of serviciosNuevos(); track $index; let i = $index) {
                                 <li class="nuevo">
-                                    <span>{{ servicio.description }} — ${{ servicio.price }} <em>(nuevo)</em></span>
+                                    <span>{{ servicio.description }} — ${{ servicio.price }}@if ((servicio.maxQuantity ?? 1) > 1) { · hasta {{ servicio.maxQuantity }} por reserva} <em>(nuevo)</em></span>
                                     <button type="button" class="quitar" (click)="quitarServicioNuevo(i)" [disabled]="guardando()"
                                         [attr.aria-label]="'Quitar ' + servicio.description">✕</button>
                                 </li>

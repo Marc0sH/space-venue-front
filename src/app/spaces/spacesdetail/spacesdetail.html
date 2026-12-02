@@ -136,7 +136,12 @@
                     <div class="service-icon">
                       <span class="material-symbols-outlined">room_service</span>
                     </div>
-                    <p class="service-desc">{{ servicio.description }}</p>
+                    <div class="service-text">
+                      <p class="service-desc">{{ servicio.description }}</p>
+                      @if ((servicio.maxQuantity ?? 1) > 1) {
+                        <span class="service-limit">Hasta {{ servicio.maxQuantity }} por reserva</span>
+                      }
+                    </div>
                   </div>
                   <span class="service-price">${{ servicio.price }}</span>
                 </div>
