@@ -83,4 +83,8 @@ describe('ClientRatingList', () => {
     expect(fixture.nativeElement.textContent).toContain('4.5 / 5');
     expect(fixture.nativeElement.querySelectorAll('app-client-rating-card')).toHaveLength(2);
   });
+
+  it('orders active ratings from newest to oldest', () => {
+    expect(component.ratings().map((rating) => rating.idClientRating)).toEqual([2, 1]);
+  });
 });

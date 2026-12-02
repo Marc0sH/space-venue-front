@@ -19,8 +19,11 @@ export class ClientRatingList {
 
   // httpResource expone el resultado mediante value(); la lista derivada evita repetir esa lectura.
   // Las calificaciones dadas de baja no deben aparecer ni afectar el promedio.
+  // Ordenar de más reciente a más antigua facilita encontrar la última actividad.
   readonly ratings = computed(() =>
-    (this.listClientRatings.value() ?? []).filter((rating) => rating.active),
+    (this.listClientRatings.value() ?? [])
+      .filter((rating) => rating.active)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
   );
 
   readonly avgRatingByClientId = computed(() => {
