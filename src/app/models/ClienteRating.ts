@@ -18,7 +18,4 @@ export interface ClienteRatingNew {
     idProvider: number,
     rating: number,
     comment: string,
-    createdAt: Date,
-    lastUpdate: Date,
-    active: boolean
 }

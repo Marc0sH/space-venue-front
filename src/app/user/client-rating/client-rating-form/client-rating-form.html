@@ -1,0 +1,25 @@
+<section class="rating-form-section" aria-labelledby="rating-form-title">
+  <h3 id="rating-form-title">Calificá tu experiencia</h3>
+  <p class="form-hint">Tu opinión ayuda a otros clientes a elegir.</p>
+
+  <form (submit)="onSubmit($event)" [attr.aria-busy]="enviando()">
+    <div class="form-field">
+      <label for="rating">Calificación (1 a 5 estrellas)</label>
+      <input id="rating" type="number" step="1" [formField]="ratingForm.rating" />
+      <app-form-error-message [campo]="ratingForm.rating()"></app-form-error-message>
+    </div>
+
+    <div class="form-field">
+      <label for="comment">Comentario</label>
+      <textarea id="comment" rows="4" [formField]="ratingForm.comment"></textarea>
+    </div>
+
+    <button type="submit" [disabled]="ratingForm().invalid() || enviando()">
+      {{ enviando() ? 'Publicando...' : 'Publicar calificación' }}
+    </button>
+
+    @if (error()) {
+      <p class="form-error" role="alert">{{ error() }}</p>
+    }
+  </form>
+</section>

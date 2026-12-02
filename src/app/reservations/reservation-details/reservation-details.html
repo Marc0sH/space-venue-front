@@ -1,128 +1,163 @@
 @if (reservation.isLoading() && !reservation.hasValue()) {
-    <p class="detail-message">Cargando datos de reserva...</p>
+  <p class="detail-message">Cargando datos de reserva...</p>
 } @else if (reservation.error()) {
-    <p class="detail-message fail">{{ errorReserva() }}</p>
+  <p class="detail-message fail">{{ errorReserva() }}</p>
 } @else {
-    <main class="reservation-details">
-        <header class="reservation-header">
-            <div>
-                <h2>{{reservation.value()?.title}}</h2>
-                <p class="reservation-description">{{reservation.value()?.description}}</p>
-            </div>
+  <main class="reservation-details">
+    <header class="reservation-header">
+      <div>
+        <h2>{{ reservation.value()?.title }}</h2>
+        <p class="reservation-description">{{ reservation.value()?.description }}</p>
+      </div>
 
-            <p class="status"
-                [class.tentative]="reservation.value()?.status === 'TENTATIVE' || reservation.value()?.status === 'PENDING_PAYMENT'"
-                [class.accepted]="reservation.value()?.status === 'CONFIRMED' || reservation.value()?.status === 'COMPLETED'"
-                [class.negative]="reservation.value()?.status === 'REJECTED' || reservation.value()?.status === 'CANCELLED'"
-                 [class.progress]="reservation.value()?.status === 'IN_PROGRESS'">
-                {{ etiquetaEstado(reservation.value()) }}
-            </p>
-        </header>
+      <p class="status"
+        [class.tentative]="reservation.value()?.status === 'TENTATIVE' ||reservation.value()?.status === 'PENDING_PAYMENT'"
 
-        <section class="reservation-summary" aria-label="Resumen de la reserva">
-             @if (puedeResponder()) {
-            <section class="reservation-actions" aria-label="Responder solicitud">
-                <p class="actions-text">Esta reserva está pendiente de tu respuesta.</p>
-                <div class="actions-buttons">
-                    <button class="action-button reject-button" type="button" [disabled]="isUpdating()" (click)="onReject()">Rechazar</button>
-                    <button class="action-button accept-button" type="button" [disabled]="isUpdating()" (click)="onAccept()">Aceptar</button>
-                </div>
-                @if (actionError()) {
-                    <p class="action-error" role="alert">{{ actionError() }}</p>
-                }
-            </section>
-        }
-            <div class="dates">
-                <p><span>Desde</span>{{reservation.value()?.fromDate | date:'dd/MM/yyyy HH:mm'}}</p>
-                <p><span>Hasta</span>{{reservation.value()?.untilDate | date:'dd/MM/yyyy HH:mm'}}</p>
-            </div>
-            <p class="payment"><span>Pago total</span><strong>${{reservation.value()?.finalPrice}}</strong></p>
+        [class.accepted]="reservation.value()?.status === 'CONFIRMED' || reservation.value()?.status === 'COMPLETED'"
 
-            @if (puedePagar()) {
-                <section class="reservation-actions" aria-label="Pagar reserva">
-                    <p class="actions-text">
-                        El dueño aceptó tu reserva. Pagala para confirmarla
-                        @if (plazoPago(); as plazo) {
-                            antes del <strong>{{ plazo | date:'dd/MM/yyyy HH:mm' }}</strong>; si no, se cancela.
-                        }
-                    </p>
-                    <div class="actions-buttons">
-                        <button class="action-button accept-button" type="button" [disabled]="pagando()" (click)="onPay()">
-                            {{ pagando() ? 'Redirigiendo a Mercado Pago...' : 'Pagar con Mercado Pago' }}
-                        </button>
-                    </div>
-                    @if (pagoError()) {
-                        <p class="action-error" role="alert">{{ pagoError() }}</p>
-                    }
-                </section>
-            } @else if (esperandoPago() && esDuenio()) {
-                <section class="reservation-actions" aria-label="Esperando el pago">
-                    <p class="actions-text">
-                        Aceptaste la reserva. Se confirma cuando el cliente la pague
-                        @if (plazoPago(); as plazo) {
-                            (tiene hasta el <strong>{{ plazo | date:'dd/MM/yyyy HH:mm' }}</strong>; si no paga, se cancela y el horario queda libre).
-                        }
-                    </p>
-                </section>
-            }
+        [class.negative]="reservation.value()?.status === 'REJECTED' || reservation.value()?.status === 'CANCELLED'"
+
+        [class.progress]="reservation.value()?.status === 'IN_PROGRESS'">
+
+        {{ etiquetaEstado(reservation.value()) }}
+      </p>
+    </header>
+
+    <section class="reservation-summary" aria-label="Resumen de la reserva">
+      @if (puedeResponder()) {
+        <section class="reservation-actions" aria-label="Responder solicitud">
+          <p class="actions-text">Esta reserva está pendiente de tu respuesta.</p>
+          <div class="actions-buttons">
+            <button
+              class="action-button reject-button"
+              type="button"
+              [disabled]="isUpdating()"
+              (click)="onReject()"
+            > Rechazar</button>
+            
+            <button
+              class="action-button accept-button"
+              type="button"
+              [disabled]="isUpdating()"
+              (click)="onAccept()"
+            >Aceptar</button>
+
+          </div>
+          @if (actionError()) {
+            <p class="action-error" role="alert">{{ actionError() }}</p>
+          }
         </section>
+      }
+      <div class="dates">
+        <p><span>Desde</span>{{ reservation.value()?.fromDate | date: 'dd/MM/yyyy HH:mm' }}</p>
+        <p><span>Hasta</span>{{ reservation.value()?.untilDate | date: 'dd/MM/yyyy HH:mm' }}</p>
+      </div>
+      <p class="payment">
+        <span>Pago total</span><strong>${{ reservation.value()?.finalPrice }}</strong>
+      </p>
 
-        @if (reembolso(); as r) {
-            <section class="space-details refund-details" aria-label="Reembolso por cancelación">
-                <h3>Reembolso por cancelación</h3>
-                <p>
-                    <strong>Reintegro al cliente:</strong>
-                    {{ r.refundPercentage }}% ({{ pesos(r.refundAmount) }})
-                    @if (r.refundPending) {
-                        <span class="refund-pending">Pendiente</span>
-                    }
-                </p>
-            </section>
-        }
-
-        @if (esDuenio()) {
-            <section class="space-details">
-                <h3>Datos del cliente</h3>
-                <p><strong>Nombre:</strong> {{reservation.value()?.consumer?.firstname}}</p>
-                <p><strong>Apellido:</strong> {{reservation.value()?.consumer?.lastname}}</p>
-                <p><strong>Email:</strong> {{reservation.value()?.consumer?.email}}</p>
-            </section>
-        }
-
-        @if (esCliente()) {
-            <section class="space-details">
-                <h3>Datos del oferente</h3>
-                <p><strong>Nombre:</strong> {{reservation.value()?.space?.consumerOwner?.firstname}}</p>
-                <p><strong>Apellido:</strong> {{reservation.value()?.space?.consumerOwner?.lastname}}</p>
-            </section>
-        }
-
-        <section class="space-details">
-            <h3>Detalles del espacio</h3>
-            <p><strong>Nombre:</strong> {{reservation.value()?.space?.nameSpace}}</p>
-            <p><strong>Descripción:</strong> {{reservation.value()?.space?.description}}</p>
-            <p><strong>Precio base:</strong> ${{reservation.value()?.space?.basePrice}}</p>
-            @if (hoursReservation() !== null) {
-                <p><strong>Cantidad de horas:</strong> {{ hoursReservation() }}</p>
+      @if (puedePagar()) {
+        <section class="reservation-actions" aria-label="Pagar reserva">
+          <p class="actions-text">
+            El dueño aceptó tu reserva. Pagala para confirmarla
+            @if (plazoPago(); as plazo) {
+              antes del <strong>{{ plazo | date: 'dd/MM/yyyy HH:mm' }}</strong>; si no, se cancela.
             }
-
-            <div class="services">
-                <h4>Servicios adicionales seleccionados</h4>
-                @if (serviceSelected.hasValue()) {
-                    @for (s of serviceSelected.value(); track s.id) {
-                        <div class="service-item">
-                            <p>{{ s.descriptionFrozen }}</p>
-                            <p>{{ s.priceAtReservation | currency:'ARS':'symbol':'1.2-2' }}</p>
-                        </div>
-                    } @empty {
-                        <p>No hay servicios seleccionados</p>
-                    }
-                } @else if (serviceSelected.isLoading()) {
-                    <p>Cargando servicios seleccionados...</p>
-                } @else {
-                    <p>Error al obtener servicios seleccionados</p>
-                }
-            </div>
+          </p>
+          <div class="actions-buttons">
+            <button
+              class="action-button accept-button"
+              type="button"
+              [disabled]="pagando()"
+              (click)="onPay()"
+            >
+              {{ pagando() ? 'Redirigiendo a Mercado Pago...' : 'Pagar con Mercado Pago' }}
+            </button>
+          </div>
+          @if (pagoError()) {
+            <p class="action-error" role="alert">{{ pagoError() }}</p>
+          }
         </section>
-    </main>
+      } @else if (esperandoPago() && esDuenio()) {
+        <section class="reservation-actions" aria-label="Esperando el pago">
+          <p class="actions-text">
+            Aceptaste la reserva. Se confirma cuando el cliente la pague
+            @if (plazoPago(); as plazo) {
+              (tiene hasta el <strong>{{ plazo | date: 'dd/MM/yyyy HH:mm' }}</strong>; si no paga, se cancela y el horario queda libre).
+            }
+          </p>
+        </section>
+      }
+    </section>
+
+    @if (reembolso(); as r) {
+      <section class="space-details refund-details" aria-label="Reembolso por cancelación">
+        <h3>Reembolso por cancelación</h3>
+        <p>
+          <strong>Reintegro al cliente:</strong>
+          {{ r.refundPercentage }}% ({{ pesos(r.refundAmount) }})
+          @if (r.refundPending) {
+            <span class="refund-pending">Pendiente</span>
+          }
+        </p>
+      </section>
+    }
+
+    @if (esDuenio()) {
+      <section class="space-details">
+        <h3>Datos del cliente</h3>
+        <p><strong>Nombre:</strong> {{ reservation.value()?.consumer?.firstname }}</p>
+        <p><strong>Apellido:</strong> {{ reservation.value()?.consumer?.lastname }}</p>
+        <p><strong>Email:</strong> {{ reservation.value()?.consumer?.email }}</p>
+      </section>
+    }
+
+    @if (esCliente()) {
+      <section class="space-details">
+        <h3>Datos del oferente</h3>
+        <p><strong>Nombre:</strong> {{ reservation.value()?.space?.consumerOwner?.firstname }}</p>
+        <p><strong>Apellido:</strong> {{ reservation.value()?.space?.consumerOwner?.lastname }}</p>
+      </section>
+    }
+
+    <section class="space-details">
+      <h3>Detalles del espacio</h3>
+      <p><strong>Nombre:</strong> {{ reservation.value()?.space?.nameSpace }}</p>
+      <p><strong>Descripción:</strong> {{ reservation.value()?.space?.description }}</p>
+      <p><strong>Precio base:</strong> ${{ reservation.value()?.space?.basePrice }}</p>
+      @if (hoursReservation() !== null) {
+        <p><strong>Cantidad de horas:</strong> {{ hoursReservation() }}</p>
+      }
+
+      <div class="services">
+        <h4>Servicios adicionales seleccionados</h4>
+        @if (serviceSelected.hasValue()) {
+          @for (s of serviceSelected.value(); track s.id) {
+            <div class="service-item">
+              <p>{{ s.descriptionFrozen }}</p>
+              <p>{{ s.priceAtReservation | currency: 'ARS' : 'symbol' : '1.2-2' }}</p>
+            </div>
+          } @empty {
+            <p>No hay servicios seleccionados</p>
+          }
+        } @else if (serviceSelected.isLoading()) {
+          <p>Cargando servicios seleccionados...</p>
+        } @else {
+          <p>Error al obtener servicios seleccionados</p>
+        }
+      </div>
+    </section>
+
+    /// Muestra el formulario de calificación si el usuario logueado es cliente, la reserva está completada y no tiene calificación
+    @if (puedeCalificar()) {
+      @if (reservation.value(); as r) {
+        <app-client-rating-form
+          [idReservation]="r.id"
+          [idProvider]="r.space.consumerOwner.idConsumer"
+          (saved)="ratingSubmitted.set(true)"
+        >
+        </app-client-rating-form>
+      }
+    }
+  </main>
 }
