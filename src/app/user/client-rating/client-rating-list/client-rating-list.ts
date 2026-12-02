@@ -1,8 +1,9 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { ClientRating } from '../client-rating';
+import { ClientRatingCard } from '../client-rating-card/client-rating-card';
 
 @Component({
-  imports: [],
+  imports: [ClientRatingCard],
   selector: 'app-client-rating-list',
   styleUrl: './client-rating-list.css',
   templateUrl: './client-rating-list.html',
@@ -11,10 +12,10 @@ export class ClientRatingList {
   private readonly clientRatingService = inject(ClientRating);
   readonly idClient = input.required<number>();
 
-  readonly ratingsResource = this.clientRatingService.getClientRatingByClientId(() => this.idClient());
+  readonly listClientRatings = this.clientRatingService.getClientRatingByClientId(() => this.idClient());
 
   // httpResource expone el resultado mediante value(); la lista derivada evita repetir esa lectura.
-  readonly ratings = computed(() => this.ratingsResource.value() ?? []);
+  readonly ratings = computed(() => this.listClientRatings.value() ?? []);
 
   readonly avgRatingByClientId = computed(() => {
     const ratings = this.ratings();

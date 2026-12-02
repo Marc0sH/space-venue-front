@@ -1,1 +1,12 @@
-<p>client-rating-list works!</p>
+<p>Promedio de calificaciones: {{ avgRatingByClientId()}}</p>
+
+@if(listClientRatings.hasValue()){
+    <ul>
+        @for (cali of listClientRatings().value(); track $index) {
+            <app-client-rating-card [clientRating]="cali"></app-client-rating-card>
+        }
+    </ul>
+}@else {
+    <p>No hay calificaciones disponibles.</p>
+}
+
