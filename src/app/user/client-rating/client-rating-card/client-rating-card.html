@@ -1,1 +1,23 @@
-<h1>Calificacion de : {{ re }}</h1>
+<article class="card">
+  @if (reservationData.error()) {
+    <p class="reservation-message error" role="alert">
+      No se pudieron cargar los datos de la reserva.
+    </p>
+  } @else if (reservationData.isLoading()) {
+    <p class="reservation-message" role="status">Cargando datos de la reserva...</p>
+  } @else if (reservationData.hasValue()) {
+    <h3 class="card-title">{{ reservationData.value().title }}</h3>
+    <p class="space-name">Espacio: {{ reservationData.value().space.nameSpace }}</p>
+    <p class="reservation-date">
+      Fecha de la reserva: {{ reservationData.value().fromDate | date: 'dd/MM/yyyy' }}
+    </p>
+  }
+
+  <p class="rating-score">
+    Calificación: <strong>{{ clientRating().rating }} / 5</strong>
+  </p>
+  <p class="rating-comment">
+    <strong>Comentario:</strong> {{ clientRating().comment || 'Sin comentario.' }}
+  </p>
+  <p class="rating-date">Fecha de la reseña: {{ clientRating().createdAt | date: 'dd/MM/yyyy' }}</p>
+</article>

@@ -1,0 +1,41 @@
+.card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--theme-border);
+  border-radius: 1rem;
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
+}
+
+.card-title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.space-name,
+.reservation-date,
+.rating-score,
+.rating-comment,
+.rating-date {
+  margin: 0.5rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.space-name,
+.reservation-date,
+.rating-date {
+  color: var(--theme-muted);
+}
+
+.rating-score strong {
+  color: var(--theme-accent);
+}
+
+.reservation-message {
+  margin: 0;
+  color: var(--theme-muted);
+}
+
+.reservation-message.error {
+  color: var(--theme-text);
+}
