@@ -12,8 +12,11 @@ export class ClientRating {
 
 
 
-    getClientRatingByClientId(idClient: number){
-        return httpResource<ClienteRating[]>(() => `${this.baseUrl}/${idClient}/ratings`);
+    getClientRatingByClientId(idClient: () => number | undefined){
+        // El getter mantiene la URL reactiva: al cambiar el input se vuelve a pedir el recurso.
+        return httpResource<ClienteRating[]>(() =>
+            idClient() != null ? `${this.baseUrl}/${idClient()}/ratings` : undefined
+        );
     }
 
     getClientRatingByReservationId(idReservation: number){

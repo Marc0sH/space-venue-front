@@ -8,21 +8,22 @@ import { ClientRating } from '../client-rating';
   templateUrl: './client-rating-list.html',
 })
 export class ClientRatingList {
-  private clientRatingService = inject(ClientRating);
-  idClient = input.required<number>();
+  private readonly clientRatingService = inject(ClientRating);
+  readonly idClient = input.required<number>();
 
+  readonly ratingsResource = this.clientRatingService.getClientRatingByClientId(() => this.idClient());
 
-  listClientRatingsByClientId(idClient: number) {
-    return this.clientRatingService.getClientRatingByClientId(idClient);
-  }
+  // httpResource expone el resultado mediante value(); la lista derivada evita repetir esa lectura.
+  readonly ratings = computed(() => this.ratingsResource.value() ?? []);
 
-  avgRatingByClientId= computed(() => {
-    const ratings = this.listClientRatingsByClientId(this.idClient());
+  readonly avgRatingByClientId = computed(() => {
+    const ratings = this.ratings();
+    // Si todavía no hay datos o la lista está vacía, no se calcula una división inválida.
     if (ratings.length === 0) {
       return 0;
     }
+
     const totalRating = ratings.reduce((sum, rating) => sum + rating.rating, 0);
     return totalRating / ratings.length;
   });
-
 }
