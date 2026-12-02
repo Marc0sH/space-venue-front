@@ -44,7 +44,7 @@ export class ClientRatingForm {
       return;
     }
 
-    const payload: ClienteRatingNew = {
+    const entrada: ClienteRatingNew = {
       idReservation: this.idReservation(),
       idConsumer,
       idProvider: this.idProvider(),
@@ -53,7 +53,7 @@ export class ClientRatingForm {
 
     this.enviando.set(true);
     this.error.set('');
-    this.clientRatingService.postClientRating(payload, payload.idReservation).subscribe({
+    this.clientRatingService.postClientRating(entrada, entrada.idReservation).subscribe({
       next: () => {
         this.enviando.set(false);
         this.toastService.success('Tu calificación se publicó correctamente.');

@@ -31,6 +31,96 @@
   color: var(--theme-accent);
 }
 
+.edit-form {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+}
+
+.form-field {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.form-field label {
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--theme-border);
+  border-radius: 0.5rem;
+  background-color: var(--theme-surface-raised);
+  color: var(--theme-text);
+  font: inherit;
+}
+
+.form-field input:focus-visible,
+.form-field textarea:focus-visible {
+  border-color: var(--theme-accent);
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 1px;
+}
+
+.form-field textarea {
+  resize: vertical;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.card-actions button {
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--theme-border);
+  border-radius: 9999px;
+  background-color: var(--theme-accent);
+  color: var(--theme-background);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.card-actions .secondary-button {
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
+}
+
+.card-actions .danger-button {
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
+}
+
+.card-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.deactivation-confirmation {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--theme-border);
+  border-radius: 0.75rem;
+  background-color: var(--theme-surface-raised);
+}
+
+.deactivation-confirmation p,
+.action-error {
+  margin: 0;
+}
+
+.action-error {
+  margin-top: 0.75rem;
+  color: var(--theme-text);
+}
+
 .reservation-message {
   margin: 0;
   color: var(--theme-muted);

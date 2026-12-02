@@ -18,7 +18,9 @@ export class ClientRatingList {
   );
 
   // httpResource expone el resultado mediante value(); la lista derivada evita repetir esa lectura.
-  readonly ratings = computed(() => this.listClientRatings.value() ?? []);
+  readonly ratings = computed(() =>
+    (this.listClientRatings.value() ?? []).filter((rating) => rating.active),
+  );
 
   readonly avgRatingByClientId = computed(() => {
     const ratings = this.ratings();

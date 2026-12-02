@@ -14,7 +14,10 @@
 
     <div class="rating-cards">
       @for (rating of ratings(); track rating.idClientRating) {
-        <app-client-rating-card [clientRating]="rating"></app-client-rating-card>
+        <app-client-rating-card
+          [clientRating]="rating"
+          (changed)="listClientRatings.reload()"
+        ></app-client-rating-card>
       } @empty {
         <p class="list-message">Este cliente todavía no tiene calificaciones.</p>
       }
