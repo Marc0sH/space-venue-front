@@ -18,6 +18,7 @@ export class ClientRatingList {
   );
 
   // httpResource expone el resultado mediante value(); la lista derivada evita repetir esa lectura.
+  // Las calificaciones dadas de baja no deben aparecer ni afectar el promedio.
   readonly ratings = computed(() =>
     (this.listClientRatings.value() ?? []).filter((rating) => rating.active),
   );

@@ -22,12 +22,14 @@ export class ClientRatingCard {
   private readonly toastService = inject(ToastService);
 
   readonly clientRating = input.required<ClienteRating>();
+  // El listado vuelve a consultar los datos para reflejar cambios en la tarjeta y en el promedio.
   readonly changed = output<void>();
 
   // La calificación solo guarda el id de la reserva; el recurso obtiene sus datos asociados.
   readonly reservationId = computed(() => String(this.clientRating().idReservation));
   readonly reservationData = this.reservationService.getReservation(this.reservationId);
 
+  // Solo el autor de una calificación activa puede modificarla o darla de baja.
   readonly canManage = computed(
     () =>
       this.clientRating().active &&
@@ -69,6 +71,7 @@ export class ClientRatingCard {
     const updatedRating: ClienteRating = {
       ...currentRating,
       ...this.editModel(),
+      // PUT envía el objeto completo, conservando sus identificadores y actualizando la fecha.
       lastUpdate: new Date(),
     };
 
@@ -93,6 +96,7 @@ export class ClientRatingCard {
 
     this.deactivating.set(true);
     this.actionError.set('');
+    // El servicio usa el endpoint DELETE para dar de baja la calificación en el backend.
     this.clientRatingService.deleteClientRating(this.clientRating().idClientRating).subscribe({
       next: () => {
         this.deactivating.set(false);
