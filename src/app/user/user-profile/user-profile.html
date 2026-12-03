@@ -27,8 +27,13 @@
         <div class="data-row">
           <dt>Estado de la cuenta</dt>
           <dd>
-            <span class="status-badge" [class.active]="u.credentials.isActive"
-              [class.user-request]="!u.credentials.isActive && u.credentials.deactivationReason === 'USER_REQUEST'">
+            <span
+              class="status-badge"
+              [class.active]="u.credentials.isActive"
+              [class.user-request]="
+                !u.credentials.isActive && u.credentials.deactivationReason === 'USER_REQUEST'
+              "
+            >
               {{ etiquetaEstado(u.credentials) }}
             </span>
           </dd>
@@ -44,10 +49,21 @@
       @if (u.credentials.rol === 'ROLE_CLIENT') {
         <div class="offerer-request">
           @if (offererRequestSent()) {
-            <p class="success">Solicitud enviada. Un administrador va a revisarla y te va a avisar por mail a {{ u.email }}.</p>
+            <p class="success">
+              Solicitud enviada. Un administrador va a revisarla y te va a avisar por mail a
+              {{ u.email }}.
+            </p>
           } @else {
-            <p class="hint">¿Querés publicar tus propios espacios? Pedile a un administrador que te habilite como oferente. Después vas a tener que conectar tu cuenta de Mercado Pago para cobrar las reservas.</p>
-            <button class="secondaryBtn" [disabled]="requestingOfferer()" (click)="requestOffererRole()">
+            <p class="hint">
+              ¿Querés publicar tus propios espacios? Pedile a un administrador que te habilite como
+              oferente. Después vas a tener que conectar tu cuenta de Mercado Pago para cobrar las
+              reservas.
+            </p>
+            <button
+              class="secondaryBtn"
+              [disabled]="requestingOfferer()"
+              (click)="requestOffererRole()"
+            >
               {{ requestingOfferer() ? 'Enviando...' : 'Solicitar ser oferente' }}
             </button>
           }
@@ -67,26 +83,48 @@
             <p class="success">
               Cuenta conectada
               @if (mpStatus.value()?.connectedAt; as fecha) {
-                el {{ fecha | date:'dd/MM/yyyy' }}
+                el {{ fecha | date: 'dd/MM/yyyy' }}
               }
               . Los pagos de tus reservas se acreditan ahí.
             </p>
             @if (!mpConfirmingDisconnect()) {
-              <button class="secondaryBtn" (click)="mpConfirmingDisconnect.set(true)">Desconectar cuenta</button>
+              <button class="secondaryBtn" (click)="mpConfirmingDisconnect.set(true)">
+                Desconectar cuenta
+              </button>
             } @else {
               <div class="confirmacion-baja">
-                <p><strong>¿Desconectar Mercado Pago?</strong> Tus espacios van a dejar de mostrarse y se cancelan las reservas que todavía no se pagaron.</p>
+                <p>
+                  <strong>¿Desconectar Mercado Pago?</strong> Tus espacios van a dejar de mostrarse
+                  y se cancelan las reservas que todavía no se pagaron.
+                </p>
                 <div class="confirm-actions">
-                  <button class="secondaryBtn" [disabled]="mpDisconnecting()" (click)="mpConfirmingDisconnect.set(false)">Cancelar</button>
-                  <button class="redBtn solid" [disabled]="mpDisconnecting()" (click)="disconnectMercadoPago()">
+                  <button
+                    class="secondaryBtn"
+                    [disabled]="mpDisconnecting()"
+                    (click)="mpConfirmingDisconnect.set(false)"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    class="redBtn solid"
+                    [disabled]="mpDisconnecting()"
+                    (click)="disconnectMercadoPago()"
+                  >
                     {{ mpDisconnecting() ? 'Desconectando...' : 'Sí, desconectar' }}
                   </button>
                 </div>
               </div>
             }
           } @else {
-            <p class="hint">Conectá tu cuenta de Mercado Pago para cobrar las reservas. Hasta que la conectes, tus espacios no se muestran ni se pueden reservar.</p>
-            <button class="primaryBtn mp-connect" [disabled]="mpConnecting()" (click)="connectMercadoPago()">
+            <p class="hint">
+              Conectá tu cuenta de Mercado Pago para cobrar las reservas. Hasta que la conectes, tus
+              espacios no se muestran ni se pueden reservar.
+            </p>
+            <button
+              class="primaryBtn mp-connect"
+              [disabled]="mpConnecting()"
+              (click)="connectMercadoPago()"
+            >
               {{ mpConnecting() ? 'Redirigiendo a Mercado Pago...' : 'Conectar Mercado Pago' }}
             </button>
           }
@@ -98,12 +136,23 @@
 
       <div class="danger-zone">
         @if (!confirmingDeletion()) {
-          <button class="redBtn" (click)="confirmingDeletion.set(true)">Dar de baja mi cuenta</button>
+          <button class="redBtn" (click)="confirmingDeletion.set(true)">
+            Dar de baja mi cuenta
+          </button>
         } @else {
           <div class="confirmacion-baja">
-            <p><strong>¿Estás seguro?</strong> No vas a poder volver a iniciar sesión con esta cuenta.</p>
+            <p>
+              <strong>¿Estás seguro?</strong> No vas a poder volver a iniciar sesión con esta
+              cuenta.
+            </p>
             <div class="confirm-actions">
-              <button class="secondaryBtn" [disabled]="deleting()" (click)="confirmingDeletion.set(false)">Cancelar</button>
+              <button
+                class="secondaryBtn"
+                [disabled]="deleting()"
+                (click)="confirmingDeletion.set(false)"
+              >
+                Cancelar
+              </button>
               <button class="redBtn solid" [disabled]="deleting()" (click)="softDeleteUser()">
                 {{ deleting() ? 'Procesando...' : 'Sí, dar de baja' }}
               </button>
@@ -115,17 +164,16 @@
           <p class="error">{{ deletionError() }}</p>
         }
       </div>
+
     }
   }
 </div>
 
-
-  @if (id(); as idUser) {
-    @if (sessionService.isAdmin()) {
-      <section class="card-comments">
+@if (id(); as idUser) {
+  @if (sessionService.isAdmin()) {
+    <section class="card-comments">
       <h2>Comentarios realizados</h2>
       <app-user-comments-list [idUser]="idUser"></app-user-comments-list>
-      </section>
-    }
+    </section>
   }
-
+}

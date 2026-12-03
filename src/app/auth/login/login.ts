@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { LoginRequest } from '../../models/user.model';
-import { form, required, FormField, minLength } from '@angular/forms/signals';
+import { email, form, required, FormField } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { FormErrorMessage } from '../../common/form-error-message/form-error-message';
 import { Session } from '../session/session';
@@ -17,6 +17,15 @@ export class Login {
   error = signal<string>("");
   private router = inject(Router);
   loading = signal<boolean>(false);
+  resendEmailModel = signal({ email: '' });
+  resendForm = form(this.resendEmailModel, (path) => {
+    required(path.email, {message: 'El correo electrónico es requerido'});
+    email(path.email, {message: 'El correo electrónico no es válido'});
+  });
+  showResendVerification = signal(false);
+  resendLoading = signal(false);
+  resendError = signal('');
+  resendSuccess = signal('');
 
   model = signal<LoginRequest>({username: "", password: ""});
   loginForm = form(this.model, (path) => {
@@ -27,19 +36,43 @@ export class Login {
 
   onSubmit(event: Event) {
     event.preventDefault();
+    if (this.loading() || this.loginForm().invalid()) return;
+
     this.loading.set(true);
 
     this.loginServiceProvider.loginUser(this.model()).subscribe({
-      next: (response) => {
+      next: () => {
         this.error.set("");
-        console.log('Login exitoso:', response);
         this.router.navigate(['/espacios']);
         this.loading.set(false);
       },
       error: (error) => {
-        this.error.set(mensajeDeError(error, "No se pudo iniciar sesión"));
-        console.error('Error ' + error.status + ' al iniciar sesion:', error);
+        if (error.status === 401) {
+          this.error.set('Nombre de usuario o contraseña incorrectos.');
+          this.showResendVerification.set(true);
+        } else {
+          this.error.set(mensajeDeError(error, "No se pudo iniciar sesión"));
+        }
         this.loading.set(false);
+      }
+    });
+  }
+
+  onResendVerification(event: Event) {
+    event.preventDefault();
+    if (this.resendLoading() || this.resendForm().invalid()) return;
+
+    this.resendError.set('');
+    this.resendSuccess.set('');
+    this.resendLoading.set(true);
+    this.loginServiceProvider.resendVerification(this.resendEmailModel().email).subscribe({
+      next: () => {
+        this.resendSuccess.set('Si hay una cuenta pendiente asociada a ese correo, recibirás un enlace para verificarla.');
+        this.resendLoading.set(false);
+      },
+      error: (error) => {
+        this.resendError.set(mensajeDeError(error, 'No se pudo solicitar el reenvío del correo'));
+        this.resendLoading.set(false);
       }
     });
   }

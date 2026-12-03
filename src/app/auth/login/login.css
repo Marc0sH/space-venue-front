@@ -61,8 +61,8 @@ button[type="submit"] {
   margin-top: 8px;
   font-size: 1rem;
   font-weight: 600;
-  color: #ffffff;
-  background-color: #00667f;
+  color: var(--theme-background);
+  background-color: var(--theme-accent);
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -70,7 +70,7 @@ button[type="submit"] {
 }
 
 button[type="submit"]:hover:not(:disabled) {
-  background-color: #2f7f99;
+  filter: brightness(0.9);
 }
 
 button[type="submit"]:disabled {
@@ -104,4 +104,22 @@ button[type="submit"]:disabled {
   font-size: 0.875rem;
   margin-top: 12px;
   text-align: center;
+}
+
+.success {
+  color: var(--theme-accent);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.resend-verification {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--theme-border);
+}
+
+.resend-verification > p {
+  color: var(--theme-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
 }

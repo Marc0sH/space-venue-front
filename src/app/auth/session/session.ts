@@ -25,6 +25,16 @@ export class Session {
         return this.http.post(`${this.baseUrl}/register`, user);
     }
 
+    resendVerification(email: string) {
+        return this.http.post(`${this.baseUrl}/resend-verification`, null, {
+            params: { email }
+        });
+    }
+
+    verifyEmail(token: string) {
+        return this.http.post(`${this.baseUrl}/verify-email`, { token });
+    }
+
 
     //Esto devuelve el login: return ResponseEntity.ok(new LoginResponseDTO(token, "Bearer", rol, consumerId));
     //LoginResponseDTO es: public record LoginResponseDTO(String token, String tipo, String rol, Integer consumerId) {}
