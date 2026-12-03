@@ -33,6 +33,38 @@
                 <input id="bufferTime" type="number" [formField]="formEdit.bufferTime">
             </div>
 
+            <div class="reglas-reserva">
+                <span class="titulo-campo">Reglas de reserva (opcional)</span>
+                <p class="ayuda-campo">Dejá los campos vacíos si no querés limitar la duración o el horario de las reservas.</p>
+
+                <div class="par-campos">
+                    <div class="campo">
+                        <label for="minReservationHours">Duración mínima (horas)</label>
+                        <input id="minReservationHours" type="number" step="1" placeholder="Sin mínimo" [formField]="formEdit.minReservationHours">
+                        <app-form-error-message [campo]="formEdit.minReservationHours()"></app-form-error-message>
+                    </div>
+                    <div class="campo">
+                        <label for="maxReservationHours">Duración máxima (horas)</label>
+                        <input id="maxReservationHours" type="number" step="1" placeholder="Sin máximo" [formField]="formEdit.maxReservationHours">
+                        <app-form-error-message [campo]="formEdit.maxReservationHours()"></app-form-error-message>
+                    </div>
+                </div>
+
+                <div class="par-campos">
+                    <div class="campo">
+                        <label for="openingTime">Se puede reservar desde</label>
+                        <input id="openingTime" type="time" [formField]="formEdit.openingTime">
+                        <app-form-error-message [campo]="formEdit.openingTime()"></app-form-error-message>
+                    </div>
+                    <div class="campo">
+                        <label for="closingTime">Hasta</label>
+                        <input id="closingTime" type="time" [formField]="formEdit.closingTime">
+                        <app-form-error-message [campo]="formEdit.closingTime()"></app-form-error-message>
+                    </div>
+                </div>
+                <p class="ayuda-campo">Las reservas tienen que empezar y terminar el mismo día, dentro de ese horario.</p>
+            </div>
+
             <div>
                 <span class="titulo-campo">Ubicación</span>
                 <app-location-picker [formField]="formEdit.location"></app-location-picker>

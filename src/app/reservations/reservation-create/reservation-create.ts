@@ -12,6 +12,7 @@ import { Spaceservice } from '../../spaces/spaceservice';
 import { mensajeDeError } from '../../common/http-error';
 import { hasChangedFrom } from '../../common/unsaved-changes';
 import { ToastService } from '../../common/toast-service';
+import { durationRuleError, durationSummary, formatHours, ruleFieldError, scheduleRuleError, scheduleSummary } from '../../spaces/reservation-rules';
 
 const MIN_DURATION_MINUTES = 10;
 const INITIAL_RESERVATION_FIELDS = {
@@ -74,6 +75,24 @@ export class ReservationCreate {
     return new Date(start + duration * 60 * 1000);
   });
 
+  /** Condiciones del espacio para mostrar arriba del formulario (null si no tiene reglas). */
+  rulesNote = computed(() => {
+    const space = this.spaceToReserve.value();
+    const duration = durationSummary(space);
+    const schedule = scheduleSummary(space);
+    return duration || schedule ? { duration, schedule } : null;
+  });
+
+  /** Ayuda de la duración: usa los límites del espacio cuando los tiene. */
+  durationHelp = computed(() => {
+    const space = this.spaceToReserve.value();
+    const min = space?.minReservationHours ?? null;
+    const max = space?.maxReservationHours ?? null;
+    const minText = min !== null ? formatHours(min) : `${MIN_DURATION_MINUTES} minutos`;
+    const maxText = max !== null ? formatHours(max) : '23 h 59 min';
+    return `La duración mínima es de ${minText} y la máxima de ${maxText}.`;
+  });
+
   constructor() {
     effect(() => {
       const space = this.spaceToReserve.value();
@@ -134,6 +153,21 @@ export class ReservationCreate {
       this.durationInMinutes() >= MIN_DURATION_MINUTES
     ? null
     : {kind: 'duracion invalida', message: `La duración mínima del evento es de ${MIN_DURATION_MINUTES} minutos`})
+
+    // Reglas del espacio (el back las vuelve a validar): duración y horario diario
+    validate(path.durationMinutes, () => {
+      const minutes = this.durationInMinutes()
+      return minutes >= MIN_DURATION_MINUTES
+        ? ruleFieldError(durationRuleError(this.spaceToReserve.value(), minutes))
+        : null
+    })
+
+    validate(path.fromDate, () => {
+      const start = new Date(this.model().fromDate)
+      const end = this.untilDate()
+      if (!end || Number.isNaN(start.getTime())) return null
+      return ruleFieldError(scheduleRuleError(this.spaceToReserve.value(), start, end))
+    })
   })
 
   error = signal<string>("")

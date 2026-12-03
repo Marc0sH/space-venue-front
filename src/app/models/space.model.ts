@@ -15,6 +15,11 @@ export interface Space{
     basePrice: number,
     publicationDate: Date,
     bufferTime: number,
+    //Reglas de reserva opcionales (null = sin restricción). Los horarios son "HH:mm" en hora local
+    minReservationHours?: number | null,
+    maxReservationHours?: number | null,
+    openingTime?: string | null,
+    closingTime?: string | null,
     isActive: boolean,
     rating: number,
     commentCount: number,
