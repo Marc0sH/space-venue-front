@@ -134,36 +134,39 @@
         </div>
       }
 
-      <div class="danger-zone">
-        @if (!confirmingDeletion()) {
-          <button class="redBtn" (click)="confirmingDeletion.set(true)">
-            Dar de baja mi cuenta
-          </button>
-        } @else {
-          <div class="confirmacion-baja">
-            <p>
-              <strong>¿Estás seguro?</strong> No vas a poder volver a iniciar sesión con esta
-              cuenta.
-            </p>
-            <div class="confirm-actions">
-              <button
-                class="secondaryBtn"
-                [disabled]="deleting()"
-                (click)="confirmingDeletion.set(false)"
-              >
-                Cancelar
-              </button>
-              <button class="redBtn solid" [disabled]="deleting()" (click)="softDeleteUser()">
-                {{ deleting() ? 'Procesando...' : 'Sí, dar de baja' }}
-              </button>
+      <!-- Un admin no puede darse de baja a sí mismo -->
+      @if (!sessionService.isAdmin()) {
+        <div class="danger-zone">
+          @if (!confirmingDeletion()) {
+            <button class="redBtn" (click)="confirmingDeletion.set(true)">
+              Dar de baja mi cuenta
+            </button>
+          } @else {
+            <div class="confirmacion-baja">
+              <p>
+                <strong>¿Estás seguro?</strong> No vas a poder volver a iniciar sesión con esta
+                cuenta.
+              </p>
+              <div class="confirm-actions">
+                <button
+                  class="secondaryBtn"
+                  [disabled]="deleting()"
+                  (click)="confirmingDeletion.set(false)"
+                >
+                  Cancelar
+                </button>
+                <button class="redBtn solid" [disabled]="deleting()" (click)="softDeleteUser()">
+                  {{ deleting() ? 'Procesando...' : 'Sí, dar de baja' }}
+                </button>
+              </div>
             </div>
-          </div>
-        }
+          }
 
-        @if (deletionError()) {
-          <p class="error">{{ deletionError() }}</p>
-        }
-      </div>
+          @if (deletionError()) {
+            <p class="error">{{ deletionError() }}</p>
+          }
+        </div>
+      }
 
     }
   }
