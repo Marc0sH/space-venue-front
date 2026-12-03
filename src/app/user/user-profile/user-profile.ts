@@ -27,7 +27,7 @@ export class UserProfile {
   protected readonly vistaAdmin = computed(() => this.id() != null);
 
   protected readonly perfil = this.userService.getProfile(() =>
-    this.vistaAdmin() ? Number(this.id()) : this.sessionService.session()?.consumerId
+    this.vistaAdmin() ? Number(this.id()) : this.sessionService.session()?.consumerId,
   );
 
   protected readonly etiquetaEstado = etiquetaEstadoCuenta;
@@ -53,7 +53,7 @@ export class UserProfile {
       error: (err) => {
         this.offererRequestError.set(mensajeDeError(err, 'No se pudo enviar la solicitud'));
         this.requestingOfferer.set(false);
-      }
+      },
     });
   }
 
@@ -70,11 +70,13 @@ export class UserProfile {
     this.mpConnecting.set(true);
     this.mpError.set(null);
     this.mercadoPago.getAuthorizationUrl().subscribe({
-      next: ({ url }) => { window.location.href = url; },
+      next: ({ url }) => {
+        window.location.href = url;
+      },
       error: (err) => {
         this.mpError.set(mensajeDeError(err, 'No se pudo iniciar la conexión con Mercado Pago'));
         this.mpConnecting.set(false);
-      }
+      },
     });
   }
 
@@ -90,7 +92,7 @@ export class UserProfile {
       error: (err) => {
         this.mpError.set(mensajeDeError(err, 'No se pudo desconectar la cuenta'));
         this.mpDisconnecting.set(false);
-      }
+      },
     });
   }
 
@@ -102,9 +104,7 @@ export class UserProfile {
       error: (err) => {
         this.deletionError.set(mensajeDeError(err, 'No se pudo dar de baja la cuenta'));
         this.deleting.set(false);
-      }
-    })
+      },
+    });
   }
-
-
 }

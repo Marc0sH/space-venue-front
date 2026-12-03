@@ -1,0 +1,26 @@
+<section class="client-rating-list" aria-label="Calificaciones del cliente">
+  @if (listClientRatings.error()) {
+    <p class="list-message error" role="alert">No se pudieron cargar las calificaciones.</p>
+  } @else if (listClientRatings.isLoading()) {
+    <p class="list-message" role="status">Cargando calificaciones...</p>
+  } @else if (listClientRatings.hasValue()) {
+    <p class="rating-summary">
+      Promedio: {{ avgRatingByClientId() | number: '1.1-2' }} / 5
+      <span
+        >({{ ratings().length }}
+        {{ ratings().length === 1 ? 'calificación' : 'calificaciones' }})</span
+      >
+    </p>
+
+    <div class="rating-cards">
+      @for (rating of ratings(); track rating.idClientRating) {
+        <app-client-rating-card
+          [clientRating]="rating"
+          (changed)="listClientRatings.reload()"
+        ></app-client-rating-card>
+      } @empty {
+        <p class="list-message">Este cliente todavía no tiene calificaciones.</p>
+      }
+    </div>
+  }
+</section>

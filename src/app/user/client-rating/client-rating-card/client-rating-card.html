@@ -1,0 +1,103 @@
+<article class="card">
+  @if (reservationData.error()) {
+    <p class="reservation-message error" role="alert">
+      No se pudieron cargar los datos de la reserva.
+    </p>
+  } @else if (reservationData.isLoading()) {
+    <p class="reservation-message" role="status">Cargando datos de la reserva...</p>
+  } @else if (reservationData.hasValue()) {
+    <h3 class="card-title">{{ reservationData.value().title }}</h3>
+    <p class="space-name">Espacio: {{ reservationData.value().space.nameSpace }}</p>
+    <p class="reservation-date">
+      Fecha de la reserva: {{ reservationData.value().fromDate | date: 'dd/MM/yyyy' }}
+    </p>
+  }
+
+  @if (editing()) {
+    <form class="edit-form" (submit)="saveChanges($event)" [attr.aria-busy]="saving()">
+      <div class="form-field">
+        <label [for]="'score-' + clientRating().idClientRating">Calificación (1 a 5)</label>
+        <input
+          [id]="'score-' + clientRating().idClientRating"
+          type="number"
+          step="1"
+          [formField]="editForm.score"
+        />
+        <app-form-error-message [campo]="editForm.score()"></app-form-error-message>
+      </div>
+      <div class="form-field">
+        <label [for]="'comment-' + clientRating().idClientRating">Comentario privado</label>
+        <textarea
+          [id]="'comment-' + clientRating().idClientRating"
+          rows="4"
+          [formField]="editForm.privateComment"
+        ></textarea>
+        <app-form-error-message [campo]="editForm.privateComment()"></app-form-error-message>
+      </div>
+      <div class="card-actions">
+        <button type="submit" [disabled]="editForm().invalid() || saving()">
+          {{ saving() ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="saving()"
+          (click)="cancelEditing()"
+        >
+          Cancelar
+        </button>
+      </div>
+    </form>
+  } @else {
+    <p class="rating-score">
+      Calificación: <strong>{{ clientRating().score }} / 5</strong>
+    </p>
+    <p class="rating-comment">
+      <strong>Comentario:</strong> {{ clientRating().privateComment || 'Sin comentario.' }}
+    </p>
+    <p class="rating-date">
+      Fecha de la reseña: {{ clientRating().createdAt | date: 'dd/MM/yyyy' }}
+    </p>
+
+    @if (canManage()) {
+      @if (confirmingDeactivation()) {
+        <div class="deactivation-confirmation">
+          <p>¿Querés dar de baja esta calificación? Dejará de mostrarse en la lista.</p>
+          <div class="card-actions">
+            <button
+              type="button"
+              class="danger-button"
+              [disabled]="deactivating()"
+              (click)="deactivate()"
+            >
+              {{ deactivating() ? 'Dando de baja...' : 'Confirmar baja' }}
+            </button>
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="deactivating()"
+              (click)="confirmingDeactivation.set(false)"
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+      } @else {
+        <div class="card-actions">
+          <button type="button" (click)="startEditing()">Modificar</button>
+          <button
+            type="button"
+            class="danger-button"
+            (click)="confirmingDeactivation.set(true); actionError.set('')"
+          >
+            Dar de baja
+          </button>
+        </div>
+      }
+    }
+  }
+
+  @if (actionError()) {
+    <p class="action-error" role="alert">{{ actionError() }}</p>
+  }
+</article>
