@@ -36,7 +36,7 @@ describe('ClientRatingCard', () => {
           provide: ClientRating,
           useValue: { putClientRating, deleteClientRating },
         },
-        { provide: Session, useValue: { session: () => ({ consumerId: 2 }) } },
+        { provide: Session, useValue: { session: () => ({ consumerId: 3 }) } },
         { provide: ToastService, useValue: { success: vi.fn() } },
         {
           provide: Reservation,

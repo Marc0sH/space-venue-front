@@ -19,6 +19,7 @@ export class ClientRatingForm {
   private readonly toastService = inject(ToastService);
 
   readonly idReservation = input.required<number>();
+  readonly idConsumer = input.required<number>();
   readonly idProvider = input.required<number>();
   readonly saved = output<void>();
 
@@ -38,15 +39,14 @@ export class ClientRatingForm {
       return;
     }
 
-    const idConsumer = this.session.session()?.consumerId;
-    if (idConsumer == null) {
-      this.error.set('No se pudo identificar al cliente. Iniciá sesión nuevamente.');
+    if (this.session.session()?.consumerId !== this.idProvider()) {
+      this.error.set('Solo el oferente de la reserva puede calificar al cliente.');
       return;
     }
 
     const entrada: ClienteRatingNew = {
       idReservation: this.idReservation(),
-      idConsumer,
+      idConsumer: this.idConsumer(),
       idProvider: this.idProvider(),
       ...this.model(),
     };

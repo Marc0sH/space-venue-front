@@ -110,6 +110,14 @@
         <p><strong>Apellido:</strong> {{ reservation.value()?.consumer?.lastname }}</p>
         <p><strong>Email:</strong> {{ reservation.value()?.consumer?.email }}</p>
       </section>
+      @if (reservation.value(); as r) {
+        @if (r.consumer.idConsumer != null) {
+          <section class="space-details" aria-label="Calificaciones privadas del cliente">
+            <h3>Calificaciones privadas del cliente</h3>
+            <app-client-rating-list [idClient]="r.consumer.idConsumer"></app-client-rating-list>
+          </section>
+        }
+      }
     }
 
     @if (esCliente()) {
@@ -148,11 +156,12 @@
       </div>
     </section>
 
-    /// Muestra el formulario de calificación si el usuario logueado es cliente, la reserva está completada y no tiene calificación
+    <!-- Muestra el formulario solo al oferente dueño de la reserva completada -->
     @if (puedeCalificar()) {
       @if (reservation.value(); as r) {
         <app-client-rating-form
           [idReservation]="r.id"
+          [idConsumer]="idClienteReserva()"
           [idProvider]="r.space.consumerOwner.idConsumer"
           (saved)="ratingSubmitted.set(true)"
         >

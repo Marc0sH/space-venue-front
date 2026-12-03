@@ -7,9 +7,10 @@ import { etiquetaEstadoReserva } from '../../models/reservation.model';
 import { pesos } from '../../models/cancellation-refund.model';
 import { Observable } from 'rxjs';
 import { ClientRatingForm } from '../../user/client-rating/client-rating-form/client-rating-form';
+import { ClientRatingList } from '../../user/client-rating/client-rating-list/client-rating-list';
 
 @Component({
-  imports: [DatePipe, CurrencyPipe, ClientRatingForm],
+  imports: [DatePipe, CurrencyPipe, ClientRatingForm, ClientRatingList],
   selector: 'app-reservation-details',
   styleUrl: './reservation-details.css',
   templateUrl: './reservation-details.html',
@@ -57,17 +58,20 @@ export class ReservationDetails {
   protected readonly esCliente = computed(() => {
     const consumer = this.reservation.hasValue() ? this.reservation.value().consumer : undefined;
     const idLogueado = this.session.session()?.consumerId;
-    const idCliente = consumer && 'idConsumer' in consumer ? consumer.idConsumer : undefined;
+    const idCliente = consumer?.idConsumer;
     return idLogueado != null && typeof idCliente === 'number' && idCliente === idLogueado;
   });
 
-  /// chequa si el usuario logueado puede calificar la reserva (es cliente, la reserva está completada y no tiene calificación)
+  protected readonly idClienteReserva = computed(() => this.reservation.value()?.consumer.idConsumer ?? 0);
+
+  // Solo el oferente dueño del espacio puede calificar al cliente de una reserva completada.
   protected readonly puedeCalificar = computed(() => {
     const reservation = this.reservation.value();
     return (
-      this.esCliente() &&
+      this.esDuenio() &&
       !this.ratingSubmitted() &&
       reservation?.status === 'COMPLETED' &&
+      reservation.consumer.idConsumer != null &&
       reservation.space.consumerOwner?.idConsumer != null
     );
   });

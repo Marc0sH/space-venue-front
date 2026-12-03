@@ -18,26 +18,27 @@ describe('ClientRatingForm', () => {
       imports: [ClientRatingForm],
       providers: [
         { provide: ClientRating, useValue: { postClientRating } },
-        { provide: Session, useValue: { session: () => ({ consumerId: 7 }) } },
+        { provide: Session, useValue: { session: () => ({ consumerId: 4 }) } },
         { provide: ToastService, useValue: { success: vi.fn() } },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ClientRatingForm);
     fixture.componentRef.setInput('idReservation', 12);
+    fixture.componentRef.setInput('idConsumer', 8);
     fixture.componentRef.setInput('idProvider', 4);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('submits the rating and ids from the reservation and session', () => {
+  it('submits the provider and the rated consumer ids from the reservation', () => {
     component.model.set({ rating: 4, comment: 'Muy buena experiencia' });
     component.onSubmit(new Event('submit'));
 
     expect(postClientRating).toHaveBeenCalledWith(
       {
         idReservation: 12,
-        idConsumer: 7,
+        idConsumer: 8,
         idProvider: 4,
         rating: 4,
         comment: 'Muy buena experiencia',

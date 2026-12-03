@@ -29,11 +29,11 @@ export class ClientRatingCard {
   readonly reservationId = computed(() => String(this.clientRating().idReservation));
   readonly reservationData = this.reservationService.getReservation(this.reservationId);
 
-  // Solo el autor de una calificación activa puede modificarla o darla de baja.
+  // Solo el oferente que publicó una calificación activa puede modificarla o darla de baja.
   readonly canManage = computed(
     () =>
       this.clientRating().active &&
-      this.session.session()?.consumerId === this.clientRating().idConsumer,
+      this.session.session()?.consumerId === this.clientRating().idProvider,
   );
   readonly editModel = signal({ rating: 5, comment: '' });
   readonly editForm = form(this.editModel, (path) => {

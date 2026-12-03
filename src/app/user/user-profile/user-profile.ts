@@ -8,10 +8,9 @@ import { UserCommentsList } from '../user-comments-list/user-comments-list';
 import { Notificationservice } from '../user-notifications/notificationservice';
 import { MercadoPago } from '../../mercadopago/mercadopago';
 import { DatePipe } from '@angular/common';
-import { ClientRatingList } from '../client-rating/client-rating-list/client-rating-list';
 
 @Component({
-  imports: [RouterLink, UserCommentsList, ClientRatingList, DatePipe],
+  imports: [RouterLink, UserCommentsList, DatePipe],
   selector: 'app-user-profile',
   styleUrl: './user-profile.css',
   templateUrl: './user-profile.html',

@@ -3,6 +3,7 @@ import { User } from "../user/user";
 
 export interface UserComplete {
     idUser: number;
+    idConsumer?: number;
     firstname: string;
     lastname: string;
     email: string;
