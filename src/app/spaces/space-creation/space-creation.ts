@@ -15,9 +15,10 @@ import { mensajeDeError } from '../../common/http-error';
 import { hasChangedFrom } from '../../common/unsaved-changes';
 import { UnsavedChangesDirective } from '../../common/unsaved-changes.directive';
 import { ToastService } from '../../common/toast-service';
+import { EMPTY_RESERVATION_RULES_FORM, ReservationRulesForm, reservationRulesErrors, ruleFieldError, rulesFormToPayload } from '../reservation-rules';
 
 // La ubicación queda vacía hasta que se marca en el mapa
-type SpaceForm = Omit<NewSpace, 'location' | 'floor'> & { location: Coordinates | null; floor: number | null }
+type SpaceForm = Omit<NewSpace, 'location' | 'floor' | keyof ReservationRulesForm> & ReservationRulesForm & { location: Coordinates | null; floor: number | null }
 
 const INITIAL_SPACE_FORM: SpaceForm = {
   location: null,
@@ -26,6 +27,7 @@ const INITIAL_SPACE_FORM: SpaceForm = {
   description: '',
   basePrice: 0,
   bufferTime: 0,
+  ...EMPTY_RESERVATION_RULES_FORM,
   services: [],
 };
 
@@ -53,6 +55,12 @@ mostrarFormServicio = signal(false)
     min(path.basePrice, 1, { message: 'El precio base debe ser mayor a 0' });
     required(path.bufferTime, { message: 'El tiempo de receso es obligatorio' });
     min(path.bufferTime, 1, { message: 'El tiempo de receso debe ser mayor a 0' });
+    //Reglas de reserva (opcionales): duración mínima/máxima y horario diario
+    const reglas = () => reservationRulesErrors(this.model());
+    validate(path.minReservationHours, () => ruleFieldError(reglas().min));
+    validate(path.maxReservationHours, () => ruleFieldError(reglas().max));
+    validate(path.openingTime, () => ruleFieldError(reglas().opening));
+    validate(path.closingTime, () => ruleFieldError(reglas().closing));
     required(path.location, { message: 'Marcá la ubicación del espacio en el mapa' });
     validate(path.floor, (ctx) => ctx.value() === null || Number.isInteger(ctx.value())
       ? null
@@ -73,8 +81,11 @@ mostrarFormServicio = signal(false)
   espacioCreado = signal<boolean>(false)
   private readonly savedModel = signal<SpaceForm | null>(null)
   private readonly pendingImages = signal(false)
+  // true cuando el espacio y todas sus imágenes ya se guardaron: no queda nada sin guardar y se redirige
+  readonly creacionCompleta = signal(false)
 
   hasUnsavedChanges(): boolean {
+    if (this.creacionCompleta()) return false;
     const savedModel = this.savedModel();
     return hasChangedFrom(this.model(), savedModel ?? INITIAL_SPACE_FORM)
       || (savedModel === null && this.imagenes().length > 0)
@@ -121,11 +132,12 @@ mostrarFormServicio = signal(false)
   onSubmit(event: Event) {
     event.preventDefault();
     const submittedModel = { ...this.model() };
-    const { location, floor, ...datos } = submittedModel;
+    const { location, floor, minReservationHours, maxReservationHours, openingTime, closingTime, ...datos } = submittedModel;
     if (!location) return;
+    const reglas = rulesFormToPayload({ minReservationHours, maxReservationHours, openingTime, closingTime });
     this.saving.set(true);
 
-    this.spaceService.createSpace({ ...datos, ...(floor === null ? {} : { floor }), location }).subscribe({
+    this.spaceService.createSpace({ ...datos, ...(floor === null ? {} : { floor }), ...reglas, location }).subscribe({
       next: (res) => {
         this.error.set('');
         this.savedModel.set(submittedModel);
@@ -157,6 +169,8 @@ mostrarFormServicio = signal(false)
       this.pendingImages.set(fallidas > 0)
 
       if (fallidas === 0) {
+        // Se marca antes de navegar para que el guard de cambios sin guardar no se interponga
+        this.creacionCompleta.set(true)
         this.toastService.success('El espacio se creó correctamente. Un administrador tiene que activarlo antes de que aparezca publicado y se pueda reservar.')
         this.router.navigate(['/espacios'])
       } else {
