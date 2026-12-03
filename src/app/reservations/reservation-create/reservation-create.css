@@ -199,29 +199,173 @@ fieldset.form-group {
   border: 0;
 }
 
-.service-option {
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Servicios adicionales ---------- */
+.services legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.services-hint {
+  margin: 0 0 0.25rem;
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  line-height: 1.25rem;
+}
+
+.service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.service-row {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.65rem 0.85rem;
+  padding: 0.75rem;
   border: 1px solid var(--field-border);
   border-radius: 0.75rem;
+  background-color: var(--theme-surface);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.service-row.selected {
+  border-color: var(--theme-accent);
+  background-color: var(--theme-surface-raised);
+}
+
+.service-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  background-color: var(--theme-badge);
+  color: var(--theme-accent);
+}
+
+.service-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.service-name {
   color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.service-price {
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+
+.service-price small {
+  font-size: inherit;
+}
+
+.toggle-btn {
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  border-radius: 9999px;
+  background-color: var(--theme-surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.toggle-btn:hover {
+  background-color: var(--theme-surface-hover);
+}
+
+.toggle-btn.added {
+  background-color: var(--theme-cta-btn-bg);
+  color: var(--theme-cta-btn-text);
+}
+
+.toggle-btn.added:hover {
+  background-color: var(--theme-cta-btn-hover);
+}
+
+.toggle-btn:active {
+  transform: scale(0.96);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border: 1px solid var(--theme-border-control);
+  border-radius: 9999px;
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--theme-surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1;
   cursor: pointer;
 }
 
-.service-option input[type='checkbox'] {
-  width: 1rem;
-  min-height: 1rem;
-  margin: 0;
-  padding: 0;
-  accent-color: var(--theme-accent);
+.stepper button:hover:not(:disabled) {
+  background-color: var(--theme-surface-hover);
 }
 
-.service-option:has(input:checked) {
-  border-color: var(--theme-accent);
-  background-color: var(--field);
+.stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stepper-count {
+  min-width: 1.5rem;
+  text-align: center;
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.toggle-btn:focus-visible,
+.stepper button:focus-visible {
+  outline: 3px solid var(--theme-accent);
+  outline-offset: 2px;
 }
 
 @media (max-width: 480px) {

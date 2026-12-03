@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { NotFound } from './not-found/not-found';
 import { Register } from './auth/register/register';
 import { Login } from './auth/login/login';
+import { VerifyEmail } from './auth/verify-email/verify-email';
 import { Spaceslist } from './spaces/spaceslist/spaceslist';
 import { Spacesdetail } from './spaces/spacesdetail/spacesdetail';
 import { SpaceCreation } from './spaces/space-creation/space-creation';
@@ -31,6 +32,7 @@ export const routes: Routes = [
     {path: '', redirectTo: 'espacios', pathMatch: 'full'},
     {path: 'login', component: Login},
     {path: 'registro', component: Register, canDeactivate: [formularioGuard]},
+    {path: 'verificar-email', component: VerifyEmail},
     {path: 'espacios', component: Spaceslist},
     {path: 'espacios/todos', component: AllSpaces},
     {path: 'espacios/crear', component: SpaceCreation, canActivate: [publicadorGuard], canDeactivate: [formularioGuard]},

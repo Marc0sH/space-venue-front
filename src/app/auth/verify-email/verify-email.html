@@ -1,0 +1,32 @@
+<main class="verification-container" aria-live="polite">
+    @if (state() === 'ready') {
+        <h1>Verificá tu correo</h1>
+        <p>Al confirmar, activaremos tu cuenta para que puedas iniciar sesión.</p>
+        <button type="button" (click)="confirmVerification()">Verificar mi correo</button>
+    } @else if (state() === 'loading') {
+        <h1>Verificando tu correo...</h1>
+        <p>Estamos procesando la solicitud. No cierres esta página.</p>
+        <button type="button" disabled>Verificando...</button>
+    } @else if (state() === 'success') {
+        <h1>Tu cuenta ya está activada</h1>
+        <p>El correo se verificó correctamente. Ya podés iniciar sesión.</p>
+        <a class="action-link" routerLink="/login">Ir al inicio de sesión</a>
+    } @else if (state() === 'invalid') {
+        <h1>No se pudo verificar el correo</h1>
+        <p>El enlace no es válido, venció o ya fue utilizado.</p>
+        <p>Para pedir otro enlace, volvé al inicio de sesión. Si tus credenciales se rechazan, podrás ingresar tu correo y solicitar el reenvío sin confirmar si existe una cuenta.</p>
+        <a class="action-link" routerLink="/login">Ir al inicio de sesión</a>
+        <a class="secondary-link" routerLink="/registro">Volver al registro</a>
+    } @else if (state() === 'missing') {
+        <h1>Falta el enlace de verificación</h1>
+        <p>Para verificar tu cuenta, abrí el enlace completo que recibiste por correo.</p>
+        <p>Si necesitás otro enlace, podés solicitarlo desde el inicio de sesión o volver al registro.</p>
+        <a class="action-link" routerLink="/login">Ir al inicio de sesión</a>
+        <a class="secondary-link" routerLink="/registro">Volver al registro</a>
+    } @else {
+        <h1>Ocurrió un problema</h1>
+        <p class="error" role="alert">{{ errorMessage() }}</p>
+        <button type="button" (click)="retryVerification()">Intentar nuevamente</button>
+        <a class="secondary-link" routerLink="/login">Volver al inicio de sesión</a>
+    }
+</main>
