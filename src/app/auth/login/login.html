@@ -12,7 +12,9 @@
             <input id="password" type="password" placeholder="Contraseña" [formField]="loginForm.password"/>
         </div>
 
-        <button type="submit" [disabled]="loginForm().invalid() || loading()">Login</button>
+        <button type="submit" [disabled]="loginForm().invalid() || loading()">
+            {{ loading() ? 'Ingresando...' : 'Iniciar sesión' }}
+        </button>
     </form>
 
     @if (error() != "") {
@@ -21,6 +23,28 @@
 
     <app-form-error-message [campo]="loginForm.username()"></app-form-error-message>
     <app-form-error-message [campo]="loginForm.password()"></app-form-error-message>
+
+    @if (showResendVerification()) {
+        <section class="resend-verification" aria-live="polite">
+            <p>Si creés que necesitás verificar tu correo, podés solicitar que te enviemos un enlace. La respuesta no confirma si el correo está registrado.</p>
+            <form (submit)="onResendVerification($event)">
+                <div class="form-group">
+                    <label for="resend-email">Correo electrónico</label>
+                    <input id="resend-email" type="email" autocomplete="email" [formField]="resendForm.email" />
+                </div>
+                <app-form-error-message [campo]="resendForm.email()"></app-form-error-message>
+                <button type="submit" [disabled]="resendForm().invalid() || resendLoading()">
+                    {{ resendLoading() ? 'Enviando...' : 'Solicitar enlace de verificación' }}
+                </button>
+            </form>
+            @if (resendError()) {
+                <p class="error" role="alert">{{resendError()}}</p>
+            }
+            @if (resendSuccess()) {
+                <p class="success" role="status">{{resendSuccess()}}</p>
+            }
+        </section>
+    }
 
     <h3>¿No tenes cuenta? <a routerLink="/registro">Registrate</a></h3>
 </div>

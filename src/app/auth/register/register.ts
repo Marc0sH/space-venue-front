@@ -2,12 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import { CredentialRegister } from '../../models/user.model';
 import { email, form, FormField, minLength, required } from '@angular/forms/signals';
 import { FormErrorMessage } from '../../common/form-error-message/form-error-message';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { Session } from '../session/session';
 import { mensajeDeError } from '../../common/http-error';
 import { hasChangedFrom } from '../../common/unsaved-changes';
 import { UnsavedChangesDirective } from '../../common/unsaved-changes.directive';
-import { ToastService } from '../../common/toast-service';
 
 const INITIAL_REGISTER_MODEL: CredentialRegister = {
   firstname: '',
@@ -26,6 +25,7 @@ const INITIAL_REGISTER_MODEL: CredentialRegister = {
 })
 export class Register {
   model = signal<CredentialRegister>({ ...INITIAL_REGISTER_MODEL });
+  resendEmailModel = signal({ email: '' });
   formRegister = form(this.model, (path) => {
     required(path.firstname, {message: 'El primer nombre es requerido'});
     required(path.lastname, {message: 'El apellido es requerido'});
@@ -37,12 +37,19 @@ export class Register {
     email(path.email, {message: 'El correo electrónico no es válido'});
     minLength(path.password, 8, {message: 'La contraseña debe tener al menos 8 caracteres'});
   })
+  resendForm = form(this.resendEmailModel, (path) => {
+    required(path.email, {message: 'El correo electrónico es requerido'});
+    email(path.email, {message: 'El correo electrónico no es válido'});
+  });
 
   private sessionProvider = inject(Session);
-  private readonly toastService = inject(ToastService);
-  private router = inject(Router)
 
   error = signal("")
+  resendError = signal("")
+  resendSuccess = signal("")
+  loading = signal(false)
+  resendLoading = signal(false)
+  pendingVerification = signal(false)
   private readonly savedModel = signal<CredentialRegister>({ ...INITIAL_REGISTER_MODEL })
 
   hasUnsavedChanges(): boolean {
@@ -51,20 +58,41 @@ export class Register {
 
   onSubmit(event: Event) {
     event.preventDefault();
+    if (this.loading() || this.formRegister().invalid()) return;
+
     const submittedModel = { ...this.model() };
+    this.loading.set(true);
 
     this.sessionProvider.registerUser(submittedModel).subscribe({
-      next: (response) => {
+      next: () => {
         this.error.set("");
         this.savedModel.set(submittedModel);
-        console.log('Usuario registrado con éxito:', response);
-        this.toastService.success('Tu cuenta se creó correctamente. Ya podés iniciar sesión.');
-        this.router.navigate(['/login']);
-
+        this.resendEmailModel.set({ email: submittedModel.email });
+        this.pendingVerification.set(true);
+        this.loading.set(false);
       },
       error: (error) => {
         this.error.set(mensajeDeError(error, "No se pudo completar el registro"));
-        console.error('Error ' + error.status + ' al registrar usuario:', error);
+        this.loading.set(false);
+      }
+    });
+  }
+
+  onResendVerification(event: Event) {
+    event.preventDefault();
+    if (this.resendLoading() || this.resendForm().invalid()) return;
+
+    this.resendError.set("");
+    this.resendSuccess.set("");
+    this.resendLoading.set(true);
+    this.sessionProvider.resendVerification(this.resendEmailModel().email).subscribe({
+      next: () => {
+        this.resendSuccess.set('Si hay una cuenta pendiente asociada a ese correo, recibirás un enlace para verificarla.');
+        this.resendLoading.set(false);
+      },
+      error: (error) => {
+        this.resendError.set(mensajeDeError(error, 'No se pudo solicitar el reenvío del correo'));
+        this.resendLoading.set(false);
       }
     });
   }

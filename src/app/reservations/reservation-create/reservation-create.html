@@ -42,22 +42,36 @@
         }
 
         @if (activeServices().length > 0) {
-        <fieldset class="form-group">
+        <fieldset class="form-group services">
             <legend>Servicios adicionales</legend>
+            <p class="services-hint">Sumalos a tu reserva. Algunos se pueden contratar más de una vez.</p>
 
-            @for (service of activeServices(); track service.id) {
-                <label class="service-option">
-                    <input
-                    type="checkbox"
-                    [checked]="model().idServicesSelect.includes(service.id)"
-                    (change)="onServiceToggle(service.id, $event)">
-                    <span>{{ service.description }}</span>
-                    <span>{{ service.price | currency:'ARS':'symbol':'1.2-2' }}</span>
-                </label>
-            }
+            <div class="service-list">
+                @for (service of activeServices(); track service.id) {
+                    @let qty = quantityOf(service.id);
+                    @let max = maxOf(service);
+                    <div class="service-row" [class.selected]="qty > 0">
+                        <span class="service-icon material-symbols-outlined" aria-hidden="true">room_service</span>
 
-            <small class="field-help">Seleccioná todos los servicios que quieras agregar.</small>
-            <app-form-error-message [campo]="formReservation.idServicesSelect()" />
+                        <div class="service-info">
+                            <span class="service-name">{{ service.description }}</span>
+                            <span class="service-price">{{ service.price | currency:'ARS':'symbol':'1.2-2' }}@if (max > 1) {<small> c/u · hasta {{ max }}</small>}</span>
+                        </div>
+
+                        @if (max > 1) {
+                            <div class="stepper" role="group" [attr.aria-label]="'Cantidad de ' + service.description">
+                                <button type="button" (click)="changeQuantity(service, -1)" [disabled]="qty === 0" aria-label="Quitar una unidad">−</button>
+                                <span class="stepper-count" aria-live="polite">{{ qty }}</span>
+                                <button type="button" (click)="changeQuantity(service, 1)" [disabled]="qty >= max" aria-label="Agregar una unidad">+</button>
+                            </div>
+                        } @else {
+                            <button type="button" class="toggle-btn" [class.added]="qty > 0" [attr.aria-pressed]="qty > 0" (click)="toggleService(service)">
+                                {{ qty > 0 ? 'Agregado ✓' : '+ Agregar' }}
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
         </fieldset>
         }
 

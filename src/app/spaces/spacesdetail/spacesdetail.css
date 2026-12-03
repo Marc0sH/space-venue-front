@@ -454,6 +454,19 @@
   overflow-wrap: anywhere;
 }
 
+.service-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.service-limit {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--theme-muted);
+}
+
 .service-price {
   flex-shrink: 0;
   font-size: 16px;

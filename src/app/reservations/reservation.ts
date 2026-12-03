@@ -2,7 +2,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Service, Signal } from '@angular/core';
 import { NewReservation, OwnerReservationFilters, ReservationCalendarEntry, ReservationComplete } from '../models/reservation.model';
 import { environment } from '../../environments/enviroment';
-import { ServiceSelected, ServiceSpace } from '../models/service.model';
+import { SelectServiceInput, ServiceSelected, ServiceSpace } from '../models/service.model';
 import { CancellationRefund } from '../models/cancellation-refund.model';
 
 @Service()
@@ -20,10 +20,10 @@ export class Reservation {
         );
     }
 
-    insertServicesSelected(idReservation : number, idServices : number[]){
+    insertServicesSelected(idReservation : number, services : SelectServiceInput[]){
         return this.http.post<ServiceSelected[]>(
             `${environment.apiUrl}/servicesselected/insert/list/${idReservation}`,
-            idServices
+            services
         );
     }
 
