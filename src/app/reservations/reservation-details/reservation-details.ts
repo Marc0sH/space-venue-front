@@ -62,8 +62,6 @@ export class ReservationDetails {
     return idLogueado != null && typeof idCliente === 'number' && idCliente === idLogueado;
   });
 
-  protected readonly idClienteReserva = computed(() => this.reservation.value()?.consumer.idConsumer ?? 0);
-
   // Solo el oferente dueño del espacio puede calificar al cliente de una reserva completada.
   protected readonly puedeCalificar = computed(() => {
     const reservation = this.reservation.value();

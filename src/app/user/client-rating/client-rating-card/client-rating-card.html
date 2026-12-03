@@ -16,22 +16,23 @@
   @if (editing()) {
     <form class="edit-form" (submit)="saveChanges($event)" [attr.aria-busy]="saving()">
       <div class="form-field">
-        <label [for]="'rating-' + clientRating().idClientRating">Calificación (1 a 5)</label>
+        <label [for]="'score-' + clientRating().idClientRating">Calificación (1 a 5)</label>
         <input
-          [id]="'rating-' + clientRating().idClientRating"
+          [id]="'score-' + clientRating().idClientRating"
           type="number"
           step="1"
-          [formField]="editForm.rating"
+          [formField]="editForm.score"
         />
-        <app-form-error-message [campo]="editForm.rating()"></app-form-error-message>
+        <app-form-error-message [campo]="editForm.score()"></app-form-error-message>
       </div>
       <div class="form-field">
-        <label [for]="'comment-' + clientRating().idClientRating">Comentario</label>
+        <label [for]="'comment-' + clientRating().idClientRating">Comentario privado</label>
         <textarea
           [id]="'comment-' + clientRating().idClientRating"
           rows="4"
-          [formField]="editForm.comment"
+          [formField]="editForm.privateComment"
         ></textarea>
+        <app-form-error-message [campo]="editForm.privateComment()"></app-form-error-message>
       </div>
       <div class="card-actions">
         <button type="submit" [disabled]="editForm().invalid() || saving()">
@@ -49,10 +50,10 @@
     </form>
   } @else {
     <p class="rating-score">
-      Calificación: <strong>{{ clientRating().rating }} / 5</strong>
+      Calificación: <strong>{{ clientRating().score }} / 5</strong>
     </p>
     <p class="rating-comment">
-      <strong>Comentario:</strong> {{ clientRating().comment || 'Sin comentario.' }}
+      <strong>Comentario:</strong> {{ clientRating().privateComment || 'Sin comentario.' }}
     </p>
     <p class="rating-date">
       Fecha de la reseña: {{ clientRating().createdAt | date: 'dd/MM/yyyy' }}

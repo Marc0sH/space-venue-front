@@ -25,30 +25,23 @@ describe('ClientRatingForm', () => {
 
     fixture = TestBed.createComponent(ClientRatingForm);
     fixture.componentRef.setInput('idReservation', 12);
-    fixture.componentRef.setInput('idConsumer', 8);
     fixture.componentRef.setInput('idProvider', 4);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('submits the provider and the rated consumer ids from the reservation', () => {
-    component.model.set({ rating: 4, comment: 'Muy buena experiencia' });
+  it('submits only the score and private comment for the reservation', () => {
+    component.model.set({ score: 4, privateComment: 'Muy buen cliente' });
     component.onSubmit(new Event('submit'));
 
     expect(postClientRating).toHaveBeenCalledWith(
-      {
-        idReservation: 12,
-        idConsumer: 8,
-        idProvider: 4,
-        rating: 4,
-        comment: 'Muy buena experiencia',
-      },
+      { score: 4, privateComment: 'Muy buen cliente' },
       12,
     );
   });
 
   it('does not submit a rating outside the allowed range', () => {
-    component.model.set({ rating: 6, comment: '' });
+    component.model.set({ score: 6, privateComment: '' });
     component.onSubmit(new Event('submit'));
 
     expect(postClientRating).not.toHaveBeenCalled();

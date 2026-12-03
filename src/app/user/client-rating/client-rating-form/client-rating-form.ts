@@ -1,5 +1,5 @@
 import { Component, inject, input, output, signal } from '@angular/core';
-import { FormField, form, max, min, required } from '@angular/forms/signals';
+import { FormField, form, max, maxLength, min, required } from '@angular/forms/signals';
 import { FormErrorMessage } from '../../../common/form-error-message/form-error-message';
 import { mensajeDeError } from '../../../common/http-error';
 import { ClienteRatingNew } from '../../../models/ClienteRating';
@@ -19,15 +19,17 @@ export class ClientRatingForm {
   private readonly toastService = inject(ToastService);
 
   readonly idReservation = input.required<number>();
-  readonly idConsumer = input.required<number>();
   readonly idProvider = input.required<number>();
   readonly saved = output<void>();
 
-  readonly model = signal({ rating: 5, comment: '' });
+  readonly model = signal<ClienteRatingNew>({ score: 5, privateComment: '' });
   readonly ratingForm = form(this.model, (path) => {
-    required(path.rating, { message: 'La calificación es obligatoria.' });
-    min(path.rating, 1, { message: 'La calificación mínima es 1 estrella.' });
-    max(path.rating, 5, { message: 'La calificación máxima es 5 estrellas.' });
+    required(path.score, { message: 'La calificación es obligatoria.' });
+    min(path.score, 1, { message: 'La calificación mínima es 1 estrella.' });
+    max(path.score, 5, { message: 'La calificación máxima es 5 estrellas.' });
+    maxLength(path.privateComment, 500, {
+      message: 'El comentario no puede superar los 500 caracteres.',
+    });
   });
 
   readonly enviando = signal(false);
@@ -44,16 +46,10 @@ export class ClientRatingForm {
       return;
     }
 
-    const entrada: ClienteRatingNew = {
-      idReservation: this.idReservation(),
-      idConsumer: this.idConsumer(),
-      idProvider: this.idProvider(),
-      ...this.model(),
-    };
-
+    // El back toma el cliente de la reserva y el oferente de la sesión: solo se envían puntuación y comentario.
     this.enviando.set(true);
     this.error.set('');
-    this.clientRatingService.postClientRating(entrada, entrada.idReservation).subscribe({
+    this.clientRatingService.postClientRating(this.model(), this.idReservation()).subscribe({
       next: () => {
         this.enviando.set(false);
         this.toastService.success('Tu calificación se publicó correctamente.');

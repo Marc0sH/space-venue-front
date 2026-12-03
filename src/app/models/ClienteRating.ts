@@ -1,22 +1,27 @@
+// Refleja ClientRatingDTO del back. El back solo devuelve calificaciones activas
+// y asigna él mismo el cliente, el oferente y las fechas.
 export interface ClienteRating {
     idClientRating: number,
 
-    // idConsumer identifica al usuario calificado; idProvider identifica al oferente que publicó la calificación.
+    // idClient identifica al cliente calificado; idOfferer, al oferente que hizo la calificación.
     idReservation: number,
-    idConsumer: number,
-    idProvider: number,
-    
-    rating: number,
-    comment: string,
-    createdAt: Date,
-    lastUpdate: Date,
-    active: boolean
+    idClient: number,
+    clientName: string,
+    idOfferer: number,
+
+    score: number,
+    privateComment: string | null,
+    createdAt: string,
+    updatedAt: string
 }
 
+// Alta: el cliente y el oferente salen de la reserva y de la sesión, así que no se envían.
 export interface ClienteRatingNew {
-    idReservation: number,
-    idConsumer: number,
-    idProvider: number,
-    rating: number,
-    comment: string,
+    score: number,
+    privateComment: string,
+}
+
+// Modificación: el back exige el id de la calificación existente.
+export interface ClienteRatingUpdate extends ClienteRatingNew {
+    idClientRating: number,
 }

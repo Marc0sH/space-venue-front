@@ -1,11 +1,11 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { FormField, form, max, min, required } from '@angular/forms/signals';
+import { FormField, form, max, maxLength, min, required } from '@angular/forms/signals';
 import { Session } from '../../../auth/session/session';
 import { FormErrorMessage } from '../../../common/form-error-message/form-error-message';
 import { mensajeDeError } from '../../../common/http-error';
 import { ToastService } from '../../../common/toast-service';
-import { ClienteRating } from '../../../models/ClienteRating';
+import { ClienteRating, ClienteRatingNew, ClienteRatingUpdate } from '../../../models/ClienteRating';
 import { Reservation } from '../../../reservations/reservation';
 import { ClientRating } from '../client-rating';
 
@@ -29,17 +29,18 @@ export class ClientRatingCard {
   readonly reservationId = computed(() => String(this.clientRating().idReservation));
   readonly reservationData = this.reservationService.getReservation(this.reservationId);
 
-  // Solo el oferente que publicó una calificación activa puede modificarla o darla de baja.
+  // Solo el oferente que hizo la calificación puede modificarla o darla de baja (el back solo devuelve activas).
   readonly canManage = computed(
-    () =>
-      this.clientRating().active &&
-      this.session.session()?.consumerId === this.clientRating().idProvider,
+    () => this.session.session()?.consumerId === this.clientRating().idOfferer,
   );
-  readonly editModel = signal({ rating: 5, comment: '' });
+  readonly editModel = signal<ClienteRatingNew>({ score: 5, privateComment: '' });
   readonly editForm = form(this.editModel, (path) => {
-    required(path.rating, { message: 'La calificación es obligatoria.' });
-    min(path.rating, 1, { message: 'La calificación mínima es 1 estrella.' });
-    max(path.rating, 5, { message: 'La calificación máxima es 5 estrellas.' });
+    required(path.score, { message: 'La calificación es obligatoria.' });
+    min(path.score, 1, { message: 'La calificación mínima es 1 estrella.' });
+    max(path.score, 5, { message: 'La calificación máxima es 5 estrellas.' });
+    maxLength(path.privateComment, 500, {
+      message: 'El comentario no puede superar los 500 caracteres.',
+    });
   });
   readonly editing = signal(false);
   readonly saving = signal(false);
@@ -51,7 +52,7 @@ export class ClientRatingCard {
     if (!this.canManage()) return;
 
     const rating = this.clientRating();
-    this.editModel.set({ rating: rating.rating, comment: rating.comment });
+    this.editModel.set({ score: rating.score, privateComment: rating.privateComment ?? '' });
     this.actionError.set('');
     this.confirmingDeactivation.set(false);
     this.editing.set(true);
@@ -68,11 +69,10 @@ export class ClientRatingCard {
     if (!this.canManage() || this.editForm().invalid() || this.saving()) return;
 
     const currentRating = this.clientRating();
-    const updatedRating: ClienteRating = {
-      ...currentRating,
+    // El back identifica la reserva por la ruta y exige el id de la calificación; las fechas las asigna él.
+    const updatedRating: ClienteRatingUpdate = {
+      idClientRating: currentRating.idClientRating,
       ...this.editModel(),
-      // PUT envía el objeto completo, conservando sus identificadores y actualizando la fecha.
-      lastUpdate: new Date(),
     };
 
     this.saving.set(true);

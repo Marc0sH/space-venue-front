@@ -142,8 +142,8 @@
         @if (serviceSelected.hasValue()) {
           @for (s of serviceSelected.value(); track s.id) {
             <div class="service-item">
-              <p>{{ s.descriptionFrozen }}</p>
-              <p>{{ s.priceAtReservation | currency: 'ARS' : 'symbol' : '1.2-2' }}</p>
+              <p>{{ (s.quantity ?? 1) > 1 ? s.quantity + ' × ' : '' }}{{ s.descriptionFrozen }}</p>
+              <p>{{ s.priceAtReservation * (s.quantity ?? 1) | currency: 'ARS' : 'symbol' : '1.2-2' }}</p>
             </div>
           } @empty {
             <p>No hay servicios seleccionados</p>
@@ -161,7 +161,6 @@
       @if (reservation.value(); as r) {
         <app-client-rating-form
           [idReservation]="r.id"
-          [idConsumer]="idClienteReserva()"
           [idProvider]="r.space.consumerOwner.idConsumer"
           (saved)="ratingSubmitted.set(true)"
         >
@@ -169,24 +168,4 @@
       }
     }
   </main>
-}
-            <div class="services">
-                <h4>Servicios adicionales seleccionados</h4>
-                @if (serviceSelected.hasValue()) {
-                    @for (s of serviceSelected.value(); track s.id) {
-                        <div class="service-item">
-                            <p>{{ (s.quantity ?? 1) > 1 ? s.quantity + ' × ' : '' }}{{ s.descriptionFrozen }}</p>
-                            <p>{{ s.priceAtReservation * (s.quantity ?? 1) | currency:'ARS':'symbol':'1.2-2' }}</p>
-                        </div>
-                    } @empty {
-                        <p>No hay servicios seleccionados</p>
-                    }
-                } @else if (serviceSelected.isLoading()) {
-                    <p>Cargando servicios seleccionados...</p>
-                } @else {
-                    <p>Error al obtener servicios seleccionados</p>
-                }
-            </div>
-        </section>
-    </main>
 }

@@ -49,13 +49,13 @@ describe('ClientRatingCard', () => {
     fixture.componentRef.setInput('clientRating', {
       idClientRating: 1,
       idReservation: 12,
-      idConsumer: 2,
-      idProvider: 3,
-      rating: 5,
-      comment: 'Excelente lugar',
-      createdAt: new Date('2026-03-16T12:00:00'),
-      lastUpdate: new Date('2026-03-16T12:00:00'),
-      active: true,
+      idClient: 2,
+      clientName: 'Ana Pérez',
+      idOfferer: 3,
+      score: 5,
+      privateComment: 'Cliente puntual',
+      createdAt: '2026-03-16T12:00:00',
+      updatedAt: '2026-03-16T12:00:00',
     } satisfies ClienteRating);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -76,11 +76,11 @@ describe('ClientRatingCard', () => {
 
   it('updates the rating with the original reservation id', () => {
     component.startEditing();
-    component.editModel.set({ rating: 3, comment: 'Actualizada' });
+    component.editModel.set({ score: 3, privateComment: 'Actualizada' });
     component.saveChanges(new Event('submit'));
 
     expect(putClientRating).toHaveBeenCalledWith(
-      expect.objectContaining({ idClientRating: 1, rating: 3, comment: 'Actualizada' }),
+      { idClientRating: 1, score: 3, privateComment: 'Actualizada' },
       12,
     );
   });

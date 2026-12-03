@@ -14,24 +14,24 @@ describe('ClientRatingList', () => {
     {
       idClientRating: 1,
       idReservation: 10,
-      idConsumer: 2,
-      idProvider: 3,
-      rating: 4,
-      comment: 'Muy bueno',
-      createdAt: new Date('2026-01-01'),
-      lastUpdate: new Date('2026-01-01'),
-      active: true,
+      idClient: 2,
+      clientName: 'Ana Pérez',
+      idOfferer: 3,
+      score: 4,
+      privateComment: 'Muy bueno',
+      createdAt: '2026-01-01',
+      updatedAt: '2026-01-01',
     },
     {
       idClientRating: 2,
       idReservation: 11,
-      idConsumer: 2,
-      idProvider: 3,
-      rating: 5,
-      comment: 'Excelente',
-      createdAt: new Date('2026-01-02'),
-      lastUpdate: new Date('2026-01-02'),
-      active: true,
+      idClient: 2,
+      clientName: 'Ana Pérez',
+      idOfferer: 3,
+      score: 5,
+      privateComment: 'Excelente',
+      createdAt: '2026-01-02',
+      updatedAt: '2026-01-02',
     },
   ];
 
@@ -84,7 +84,7 @@ describe('ClientRatingList', () => {
     expect(fixture.nativeElement.querySelectorAll('app-client-rating-card')).toHaveLength(2);
   });
 
-  it('orders active ratings from newest to oldest', () => {
+  it('orders ratings from newest to oldest', () => {
     expect(component.ratings().map((rating) => rating.idClientRating)).toEqual([2, 1]);
   });
 });

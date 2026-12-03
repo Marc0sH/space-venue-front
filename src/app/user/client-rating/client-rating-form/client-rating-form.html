@@ -4,14 +4,15 @@
 
   <form (submit)="onSubmit($event)" [attr.aria-busy]="enviando()">
     <div class="form-field">
-      <label for="rating">Calificación (1 a 5 estrellas)</label>
-      <input id="rating" type="number" step="1" [formField]="ratingForm.rating" />
-      <app-form-error-message [campo]="ratingForm.rating()"></app-form-error-message>
+      <label for="score">Calificación (1 a 5 estrellas)</label>
+      <input id="score" type="number" step="1" [formField]="ratingForm.score" />
+      <app-form-error-message [campo]="ratingForm.score()"></app-form-error-message>
     </div>
 
     <div class="form-field">
-      <label for="comment">Comentario</label>
-      <textarea id="comment" rows="4" [formField]="ratingForm.comment"></textarea>
+      <label for="privateComment">Comentario privado (opcional)</label>
+      <textarea id="privateComment" rows="4" [formField]="ratingForm.privateComment"></textarea>
+      <app-form-error-message [campo]="ratingForm.privateComment()"></app-form-error-message>
     </div>
 
     <button type="submit" [disabled]="ratingForm().invalid() || enviando()">
