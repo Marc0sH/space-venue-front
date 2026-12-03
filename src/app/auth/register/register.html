@@ -1,4 +1,30 @@
 <div class="register-container" [appUnsavedChanges]="hasUnsavedChanges()">
+    @if (pendingVerification()) {
+        <section class="verification-pending" aria-live="polite">
+            <h2>Revisá tu correo para activar la cuenta</h2>
+            <p>Enviamos un enlace a <strong>{{ resendEmailModel().email }}</strong>. Abrilo para verificar tu correo antes de iniciar sesión.</p>
+            <p>Si no lo encontrás, revisá también la carpeta de correo no deseado.</p>
+
+            <form (submit)="onResendVerification($event)">
+                <div class="form-group">
+                    <label for="resend-email">Correo electrónico para reenviar el enlace</label>
+                    <input id="resend-email" type="email" autocomplete="email" [formField]="resendForm.email" />
+                </div>
+                <app-form-error-message [campo]="resendForm.email()"></app-form-error-message>
+                <button type="submit" [disabled]="resendForm().invalid() || resendLoading()">
+                    {{ resendLoading() ? 'Enviando...' : 'Reenviar correo de verificación' }}
+                </button>
+                @if (resendError()) {
+                    <p class="error" role="alert">{{resendError()}}</p>
+                }
+                @if (resendSuccess()) {
+                    <p class="success" role="status">{{resendSuccess()}}</p>
+                }
+            </form>
+
+            <p class="registro">¿Ya verificaste tu correo? <a routerLink="/login">Iniciá sesión</a></p>
+        </section>
+    } @else {
     <h2>Registro de usuario</h2>
 
     <form (submit)="onSubmit($event)">
@@ -32,7 +58,9 @@
             <input type="password" placeholder="Contraseña" [formField]="formRegister.password" />
         </div>
 
-        <button type="submit" [disabled]="formRegister().invalid()">Registrarse</button>
+        <button type="submit" [disabled]="formRegister().invalid() || loading()">
+            {{ loading() ? 'Registrando...' : 'Registrarse' }}
+        </button>
 
         @if (error() != "") {
             <p class="error">{{error()}}</p>
@@ -47,4 +75,5 @@
     </form>
 
     <p class="registro">¿Ya tenés cuenta? <a routerLink="/login">Iniciá sesión</a></p>
+    }
 </div>
