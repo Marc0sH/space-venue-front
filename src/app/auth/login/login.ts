@@ -39,6 +39,7 @@ export class Login {
     if (this.loading() || this.loginForm().invalid()) return;
 
     this.loading.set(true);
+    this.showResendVerification.set(false);
 
     this.loginServiceProvider.loginUser(this.model()).subscribe({
       next: () => {
@@ -47,10 +48,19 @@ export class Login {
         this.loading.set(false);
       },
       error: (error) => {
-        if (codigoDeError(error) === 'INVALID_CREDENTIALS') {
-          this.error.set('Nombre de usuario o contraseña incorrectos.');
-        } else {
-          this.error.set(mensajeDeError(error, "No se pudo iniciar sesión"));
+        switch (codigoDeError(error)) {
+          case 'EMAIL_NOT_VERIFIED':
+            this.error.set('Debés verificar tu dirección de correo electrónico para iniciar sesión.');
+            this.showResendVerification.set(true);
+            break;
+          case 'INVALID_CREDENTIALS':
+            this.error.set('Nombre de usuario o contraseña incorrectos.');
+            break;
+          case 'ACCOUNT_INACTIVE':
+            this.error.set('Tu cuenta está inactiva. No podés iniciar sesión.');
+            break;
+          default:
+            this.error.set(mensajeDeError(error, "No se pudo iniciar sesión"));
         }
         this.loading.set(false);
       }
@@ -65,8 +75,8 @@ export class Login {
     this.resendSuccess.set('');
     this.resendLoading.set(true);
     this.loginServiceProvider.resendVerification(this.resendEmailModel().email).subscribe({
-      next: () => {
-        this.resendSuccess.set('Si hay una cuenta pendiente asociada a ese correo, recibirás un enlace para verificarla.');
+      next: (response) => {
+        this.resendSuccess.set(response.mensaje || 'Si hay una cuenta pendiente asociada a ese correo, recibirás un enlace para verificarla.');
         this.resendLoading.set(false);
       },
       error: (error) => {

@@ -4,6 +4,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { Session } from '../../auth/session/session';
 import { Notificacion } from '../../models/notification.model';
 import { tap } from 'rxjs';
+import { codigoDeError, esCodigoDeErrorDeSesion } from '../../common/http-error';
 
 @Service()
 export class Notificationservice {
@@ -45,7 +46,20 @@ export class Notificationservice {
                 });
 
                 if (response.status === 401) {
-                    this.sessionService.clearSession();
+                    let body: unknown;
+                    try {
+                        body = await response.json();
+                    } catch (error) {
+                        console.error('No se pudo leer el error de autenticación del stream SSE', error);
+                        return;
+                    }
+
+                    const code = codigoDeError(body);
+                    if (esCodigoDeErrorDeSesion(code)) {
+                        this.sessionService.handleAuthenticationFailure(code);
+                    } else {
+                        console.error('El stream SSE rechazó la sesión con un código no reconocido', code);
+                    }
                     return;
                 }
                 if (!response.ok) {

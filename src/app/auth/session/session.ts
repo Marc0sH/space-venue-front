@@ -6,7 +6,7 @@ import { finalize, tap } from 'rxjs';
 import { Router } from '@angular/router';
 import { Notificationservice } from '../../user/user-notifications/notificationservice';
 import { ToastService } from '../../common/toast-service';
-import type { AuthErrorCode } from '../../common/http-error';
+import type { SessionAuthenticationErrorCode } from '../../common/http-error';
 
 @Service()
 export class Session {
@@ -31,7 +31,7 @@ export class Session {
     }
 
     resendVerification(email: string) {
-        return this.http.post(`${this.baseUrl}/resend-verification`, null, {
+        return this.http.post<{ mensaje?: string }>(`${this.baseUrl}/resend-verification`, null, {
             params: { email }
         });
     }
@@ -95,7 +95,7 @@ export class Session {
         ).subscribe({ error: () => {} });
     }
 
-    handleAuthenticationFailure(code: AuthErrorCode): void {
+    handleAuthenticationFailure(code: SessionAuthenticationErrorCode): void {
         if (!this._session() || this._logoutInProgress) return;
 
         const notice = code === 'ACCOUNT_INACTIVE'

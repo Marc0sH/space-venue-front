@@ -15,12 +15,23 @@ export type AuthErrorCode =
   | 'AUTHENTICATION_REQUIRED'
   | 'INVALID_CREDENTIALS';
 
+export type SessionAuthenticationErrorCode = Exclude<AuthErrorCode, 'INVALID_CREDENTIALS'>;
+
 export function codigoDeError(error: unknown): string | undefined {
-  if (!(error instanceof HttpErrorResponse) || !error.error || typeof error.error !== 'object') {
+  const body = error instanceof HttpErrorResponse ? error.error : error;
+  if (!body || typeof body !== 'object') {
     return undefined;
   }
-  const codigo = (error.error as ErrorResponse).codigo;
+  const codigo = (body as ErrorResponse).codigo;
   return typeof codigo === 'string' ? codigo : undefined;
+}
+
+export function esCodigoDeErrorDeSesion(codigo: string | undefined): codigo is SessionAuthenticationErrorCode {
+  return codigo === 'TOKEN_EXPIRED'
+    || codigo === 'TOKEN_REVOKED'
+    || codigo === 'TOKEN_INVALID'
+    || codigo === 'ACCOUNT_INACTIVE'
+    || codigo === 'AUTHENTICATION_REQUIRED';
 }
 
 //Muestra el mensaje que manda el back. Solo armamos uno propio si el back no llegó a responder
