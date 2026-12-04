@@ -4,7 +4,7 @@ import { email, form, required, FormField } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { FormErrorMessage } from '../../common/form-error-message/form-error-message';
 import { Session } from '../session/session';
-import { mensajeDeError } from '../../common/http-error';
+import { codigoDeError, mensajeDeError } from '../../common/http-error';
 
 @Component({
   imports: [FormField, FormErrorMessage, RouterLink],
@@ -47,9 +47,8 @@ export class Login {
         this.loading.set(false);
       },
       error: (error) => {
-        if (error.status === 401) {
+        if (codigoDeError(error) === 'INVALID_CREDENTIALS') {
           this.error.set('Nombre de usuario o contraseña incorrectos.');
-          this.showResendVerification.set(true);
         } else {
           this.error.set(mensajeDeError(error, "No se pudo iniciar sesión"));
         }

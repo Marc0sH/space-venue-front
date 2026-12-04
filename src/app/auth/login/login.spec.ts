@@ -32,7 +32,20 @@ describe('Login', () => {
     expect(component).toBeTruthy();
   });
 
-  it('keeps 401 errors generic and lets the user request a resend', () => {
+  it('shows the invalid-credentials message for INVALID_CREDENTIALS', () => {
+    session.loginUser.mockReturnValueOnce(throwError(() => new HttpErrorResponse({
+      status: 401,
+      error: { codigo: 'INVALID_CREDENTIALS', mensaje: 'Credenciales inválidas' },
+    })));
+    component.model.set({ username: 'ada', password: 'secure-password' });
+
+    component.onSubmit({ preventDefault: vi.fn() } as unknown as Event);
+
+    expect(component.error()).toBe('Nombre de usuario o contraseña incorrectos.');
+    expect(component.showResendVerification()).toBe(false);
+  });
+
+  it('does not interpret an unrecognized 401 as invalid credentials', () => {
     session.loginUser.mockReturnValueOnce(throwError(() => new HttpErrorResponse({
       status: 401,
       error: { mensaje: 'La cuenta todavía no fue verificada' },
@@ -41,14 +54,7 @@ describe('Login', () => {
 
     component.onSubmit({ preventDefault: vi.fn() } as unknown as Event);
 
-    expect(component.error()).toBe('Nombre de usuario o contraseña incorrectos.');
-    expect(component.showResendVerification()).toBe(true);
-    expect(component.error()).not.toContain('todavía no fue verificada');
-
-    component.resendEmailModel.set({ email: 'ada@example.com' });
-    component.onResendVerification({ preventDefault: vi.fn() } as unknown as Event);
-
-    expect(session.resendVerification).toHaveBeenCalledWith('ada@example.com');
-    expect(component.resendSuccess()).toContain('Si hay una cuenta pendiente asociada');
+    expect(component.error()).toBe('No se pudo iniciar sesión: La cuenta todavía no fue verificada');
+    expect(component.showResendVerification()).toBe(false);
   });
 });

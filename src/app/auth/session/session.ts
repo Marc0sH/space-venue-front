@@ -5,16 +5,21 @@ import { HttpClient } from '@angular/common/http';
 import { finalize, tap } from 'rxjs';
 import { Router } from '@angular/router';
 import { Notificationservice } from '../../user/user-notifications/notificationservice';
+import { ToastService } from '../../common/toast-service';
+import type { AuthErrorCode } from '../../common/http-error';
 
 @Service()
 export class Session {
     private baseUrl = environment.apiUrl + "/auth";
     private http = inject(HttpClient);
     private router = inject(Router);
+    private toastService = inject(ToastService);
+    private _logoutInProgress = false;
 
     private _session = signal<LoginResponse | null>(this.loadFromStorage());
     session = this._session.asReadonly();
     isLoggedIn = computed(() => this._session() != null);
+    get isLoggingOut(): boolean { return this._logoutInProgress; }
     isAdmin = computed(() => this._session()?.rol === 'ROLE_ADMIN');
     //Solo ADMIN y OFFERER pueden crear, publicar y gestionar espacios (el back también lo exige)
     puedePublicar = computed(() => this.isAdmin() || this._session()?.rol === 'ROLE_OFFERER');
@@ -76,13 +81,28 @@ export class Session {
     //Avisa al backend para que invalide el token (blacklist) y despues limpia la sesion local.
     //La sesion local se limpia siempre, aunque el request falle (sin red, token ya vencido, etc.)
     logoutUser(){
+        if (this._logoutInProgress) return;
         if (!this._session()) {
             this.clearSession();
             return;
         }
+        this._logoutInProgress = true;
         this.http.post(`${this.baseUrl}/logout`, {}).pipe(
-            finalize(() => this.clearSession())
+            finalize(() => {
+                this.clearSession();
+                this._logoutInProgress = false;
+            })
         ).subscribe({ error: () => {} });
+    }
+
+    handleAuthenticationFailure(code: AuthErrorCode): void {
+        if (!this._session() || this._logoutInProgress) return;
+
+        const notice = code === 'ACCOUNT_INACTIVE'
+            ? 'Tu cuenta está inactiva. Iniciá sesión nuevamente.'
+            : 'Tu sesión venció o dejó de ser válida. Iniciá sesión nuevamente.';
+        this.clearSession();
+        this.toastService.warning(notice);
     }
 
     //Solo limpia la sesion local, sin llamar al backend.

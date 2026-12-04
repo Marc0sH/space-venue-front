@@ -3,7 +3,24 @@ import { HttpErrorResponse } from '@angular/common/http';
 //Forma del ErrorResponseDTO que devuelve el back. "errores" solo viene en errores de validación (campo -> motivo)
 interface ErrorResponse {
   mensaje?: string;
+  codigo?: string;
   errores?: Record<string, string>;
+}
+
+export type AuthErrorCode =
+  | 'TOKEN_EXPIRED'
+  | 'TOKEN_REVOKED'
+  | 'TOKEN_INVALID'
+  | 'ACCOUNT_INACTIVE'
+  | 'AUTHENTICATION_REQUIRED'
+  | 'INVALID_CREDENTIALS';
+
+export function codigoDeError(error: unknown): string | undefined {
+  if (!(error instanceof HttpErrorResponse) || !error.error || typeof error.error !== 'object') {
+    return undefined;
+  }
+  const codigo = (error.error as ErrorResponse).codigo;
+  return typeof codigo === 'string' ? codigo : undefined;
 }
 
 //Muestra el mensaje que manda el back. Solo armamos uno propio si el back no llegó a responder
