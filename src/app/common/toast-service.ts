@@ -3,6 +3,7 @@ import { Service, signal } from '@angular/core';
 export interface ToastMessage {
   id: number;
   text: string;
+  kind: 'success' | 'warning';
 }
 
 //Carteles "toasts" que se muestran en el centro de la pantalla y se cierran con "Aceptar".
@@ -16,7 +17,12 @@ export class ToastService {
 
   success(text: string): void {
     const id = this.nextId++;
-    this._toasts.update(lista => [...lista, { id, text }]);
+    this._toasts.update(lista => [...lista, { id, text, kind: 'success' }]);
+  }
+
+  warning(text: string): void {
+    const id = this.nextId++;
+    this._toasts.update(lista => [...lista, { id, text, kind: 'warning' }]);
   }
 
   dismiss(id: number): void {

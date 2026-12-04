@@ -20,6 +20,10 @@
     color: var(--theme-cta-success);
 }
 
+.toast-icon-warning {
+    color: var(--theme-accent);
+}
+
 .toast-dialog h2 {
     margin: 0 0 0.75rem;
 }

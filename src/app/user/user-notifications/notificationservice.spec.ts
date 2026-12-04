@@ -99,6 +99,46 @@ describe('Notificationservice', () => {
         http.expectNone(unseenUrl);
     });
 
+    it('delegates a recognized stream 401 to the session authentication handler', async () => {
+        localStorage.setItem('session', JSON.stringify(fakeSession));
+        const session = TestBed.inject(Session);
+        const authenticationFailure = vi.spyOn(session, 'handleAuthenticationFailure');
+        vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+        const response = new Response(JSON.stringify({ codigo: 'TOKEN_EXPIRED' }), {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' },
+        });
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
+
+        service = TestBed.inject(Notificationservice);
+        TestBed.flushEffects();
+
+        await vi.waitFor(() => expect(authenticationFailure).toHaveBeenCalledWith('TOKEN_EXPIRED'));
+
+        expect(session.isLoggedIn()).toBe(false);
+        expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not clear the session for a stream 401 with an unrecognized code', async () => {
+        localStorage.setItem('session', JSON.stringify(fakeSession));
+        const session = TestBed.inject(Session);
+        const authenticationFailure = vi.spyOn(session, 'handleAuthenticationFailure');
+        const response = new Response(JSON.stringify({ codigo: 'UNKNOWN_CODE' }), {
+            status: 401,
+            headers: { 'Content-Type': 'application/json' },
+        });
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
+
+        service = TestBed.inject(Notificationservice);
+        TestBed.flushEffects();
+
+        await vi.waitFor(() => expect(response.bodyUsed).toBe(true));
+
+        expect(authenticationFailure).not.toHaveBeenCalled();
+        expect(session.isLoggedIn()).toBe(true);
+        expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    });
+
     it('actualiza el recurso al marcar una notificación como vista', async () => {
         localStorage.setItem('session', JSON.stringify(fakeSession));
         mockStream();
