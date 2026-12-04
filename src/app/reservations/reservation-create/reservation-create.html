@@ -1,6 +1,6 @@
 <div class="reservation-create-container">
     <h2>Reserva el espacio</h2>
-    <p class="form-intro">Completá los datos para solicitar tu reserva.</p>
+    <p class="form-intro">Completá los datos para solicitar tu reserva. También podés elegir la fecha haciendo clic en el calendario.</p>
 
     <form (submit)="onSubmit($event)">
         <div class="form-group">
@@ -16,8 +16,19 @@
         </div> 
 
         <div class="form-group">
-            <label for="fromDate">Fecha y hora de inicio</label>
-            <input id="fromDate" type="datetime-local" [formField]="formReservation.fromDate">
+            <!-- Los campos se mantienen separados para sincronizarlos con la selección del calendario. -->
+            <label for="reservationDate">Fecha de inicio</label>
+            <input
+                id="reservationDate"
+                type="date"
+                [value]="reservationDate()"
+                (change)="updateReservationDate($any($event.target).value)">
+            <label for="reservationTime">Hora de inicio</label>
+            <input
+                id="reservationTime"
+                type="time"
+                [value]="reservationTime()"
+                (change)="updateReservationTime($any($event.target).value)">
             <app-form-error-message [campo]="formReservation.fromDate()" />
         </div>
 

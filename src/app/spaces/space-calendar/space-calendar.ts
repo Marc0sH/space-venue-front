@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Reservation } from '../../reservations/reservation';
 import { ReservationCalendarEntry } from '../../models/reservation.model';
@@ -60,6 +60,8 @@ export class SpaceCalendar {
   readonly idSpace = input.required<string>();
   //Minutos de receso entre reservas configurados en el espacio
   readonly bufferTime = input<number>(0);
+  // Informa a la vista padre qué día eligió el usuario para completar el formulario de reserva.
+  readonly dateSelected = output<string>();
 
   protected readonly weekDays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
   protected readonly statusLabels = STATUS_LABELS;
@@ -190,6 +192,8 @@ export class SpaceCalendar {
   }
 
   protected selectDay(day: CalendarDay): void {
+    // Emitir primero permite que el formulario registre la fecha aunque el usuario no haya elegido hora.
+    this.dateSelected.emit(day.key);
     if (this.selectedKey() === day.key) {
       this.selectedKey.set(null);
       return;

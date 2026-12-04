@@ -47,6 +47,39 @@ export class ReservationCreate {
     servicesSelected: []
   })
 
+  // Se mantienen separadas para permitir que el usuario elija la fecha desde el calendario
+  // sin borrar una hora escrita previamente ni exigir que ambos campos estén definidos al mismo tiempo.
+  readonly reservationDate = signal('');
+  readonly reservationTime = signal('');
+
+  // El calendario comunica la fecha seleccionada a este formulario mediante esta acción pública.
+  selectDateFromCalendar(date: string): void {
+    this.reservationDate.set(date);
+    this.updateStartDateTime();
+  }
+
+  // Actualiza únicamente la parte de fecha seleccionada desde el campo de tipo date.
+  updateReservationDate(date: string): void {
+    this.reservationDate.set(date);
+    this.updateStartDateTime();
+  }
+
+  // Actualiza únicamente la parte horaria sin modificar la duración configurada.
+  updateReservationTime(time: string): void {
+    this.reservationTime.set(time);
+    this.updateStartDateTime();
+  }
+
+  // fromDate usa el formato datetime-local; se completa solo cuando existen fecha y hora válidas.
+  private updateStartDateTime(): void {
+    const date = this.reservationDate();
+    const time = this.reservationTime();
+    this.model.update(reservation => ({
+      ...reservation,
+      fromDate: date && time ? `${date}T${time}` : '',
+    }));
+  }
+
   /** Servicios activos del espacio, que son los que se pueden contratar. */
   activeServices = computed(() =>
     (this.spaceToReserve.value()?.services ?? []).filter(service => service.isActive)
@@ -87,7 +120,7 @@ export class ReservationCreate {
   formReservation = form(this.model, (path) => {
     required(path.title, {message: 'El título es obligatorio'})
     required(path.description, {message: 'La descripción es obligatoria'})
-    required(path.fromDate, {message: 'La fecha de inicio es obligatoria'})
+    required(path.fromDate, {message: 'La fecha y hora de inicio son obligatorias'})
     required(path.durationHours, {message: 'Las horas de duración son obligatorias'})
     required(path.durationMinutes, {message: 'Los minutos de duración son obligatorios'})
     
