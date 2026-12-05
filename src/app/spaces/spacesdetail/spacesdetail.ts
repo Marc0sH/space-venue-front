@@ -46,6 +46,11 @@ export class Spacesdetail {
   private readonly reservationCreation = viewChild(ReservationCreate);
   private readonly commentCreation = viewChild(CommentCreation);
 
+  // Reenvía la selección del calendario al componente hijo del formulario de reserva.
+  protected onCalendarDateSelected(date: string): void {
+    this.reservationCreation()?.selectDateFromCalendar(date);
+  }
+
   hasUnsavedChanges(): boolean {
     return (this.reservationCreation()?.hasUnsavedChanges() ?? false)
       || (this.commentCreation()?.hasUnsavedChanges() ?? false)

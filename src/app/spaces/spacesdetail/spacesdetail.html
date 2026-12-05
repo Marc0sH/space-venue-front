@@ -125,7 +125,12 @@
             <span class="material-symbols-outlined title-icon">calendar_month</span>
           </div>
           @if (isLoggedIn()) {
-            <app-space-calendar [idSpace]="id()" [bufferTime]="space.value()?.bufferTime ?? 0"></app-space-calendar>
+            <!-- El evento del calendario reutiliza la fecha elegida en el formulario de reserva. -->
+            <app-space-calendar
+              [idSpace]="id()"
+              [bufferTime]="space.value()?.bufferTime ?? 0"
+              (dateSelected)="onCalendarDateSelected($event)">
+            </app-space-calendar>
           } @else {
             <p class="muted">
               <a routerLink="/login">Iniciá sesión</a> para ver el calendario de reservas de este espacio.
