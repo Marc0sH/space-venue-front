@@ -97,6 +97,7 @@ export class UserProfile {
   }
 
   softDeleteUser() {
+    if (this.sessionService.isAdmin()) return; //Un admin no puede darse de baja a sí mismo
     this.deleting.set(true);
     this.deletionError.set(null);
     this.userService.deleteLoggedUser().subscribe({

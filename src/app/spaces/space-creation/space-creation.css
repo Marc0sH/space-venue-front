@@ -311,6 +311,48 @@
     font-weight: 600; 
 }
 
+/* ---------- Reglas de reserva ---------- */
+.create-space-container .reglas-reserva {
+    padding: 1.25rem;
+    border: 1px solid var(--sv-field-border);
+    border-radius: 0.75rem;
+    background-color: var(--theme-surface);
+}
+
+.create-space-container .reglas-reserva .titulo-campo {
+    margin-bottom: 0.25rem;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+}
+
+.ayuda-campo {
+    margin: 0 0 1rem;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--sv-text-soft);
+}
+
+.create-space-container .reglas-reserva > .ayuda-campo:last-child {
+    margin: 0.75rem 0 0;
+}
+
+.par-campos {
+    display: flex;
+    gap: 1rem;
+}
+
+.par-campos + .par-campos {
+    margin-top: 1rem;
+}
+
+.par-campos .campo {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+}
+
 /* ---------- Mobile ---------- */
 @media (max-width: 480px) {
     .create-space-container {
@@ -319,5 +361,9 @@
 
     .create-space-container button[type='submit'] {
         align-self: stretch;
+    }
+
+    .par-campos {
+        flex-direction: column;
     }
 }

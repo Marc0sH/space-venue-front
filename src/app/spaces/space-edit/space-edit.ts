@@ -17,15 +17,17 @@ import { mensajeDeError } from '../../common/http-error';
 import { hasChangedFrom } from '../../common/unsaved-changes';
 import { UnsavedChangesDirective } from '../../common/unsaved-changes.directive';
 import { ToastService } from '../../common/toast-service';
+import { EMPTY_RESERVATION_RULES_FORM, ReservationRulesForm, reservationRulesErrors, ruleFieldError, rulesFormToPayload, rulesFromSpace } from '../reservation-rules';
 
 // La ubicación puede quedar vacía si el espacio se creó antes del mapa
-type SpaceEditForm = Omit<SpaceUpdate, 'location' | 'floor'> & { location: Coordinates | null; floor: number | null }
+type SpaceEditForm = Omit<SpaceUpdate, 'location' | 'floor' | keyof ReservationRulesForm> & ReservationRulesForm & { location: Coordinates | null; floor: number | null }
 
 const EMPTY_SPACE_EDIT_FORM: SpaceEditForm = {
   nameSpace: '',
   description: '',
   basePrice: 0,
   bufferTime: 0,
+  ...EMPTY_RESERVATION_RULES_FORM,
   location: null,
   floor: null,
 };
@@ -69,6 +71,7 @@ export class SpaceEdit {
       description: s.description ?? '',
       basePrice: s.basePrice ?? 0,
       bufferTime: s.bufferTime ?? 0,
+      ...rulesFromSpace(s),
       location: hasLocation(s?.location) ? { latitude: s.location.latitude, longitude: s.location.longitude } : null,
       floor: s.floor ?? null,
     };
@@ -86,6 +89,12 @@ export class SpaceEdit {
     min(path.basePrice, 1, { message: 'El precio base debe ser mayor a 0' });
     required(path.bufferTime, { message: 'El tiempo de receso es obligatorio' });
     min(path.bufferTime, 1, { message: 'El tiempo de receso debe ser mayor a 0' });
+    //Reglas de reserva (opcionales): duración mínima/máxima y horario diario
+    const reglas = () => reservationRulesErrors(this.model());
+    validate(path.minReservationHours, () => ruleFieldError(reglas().min));
+    validate(path.maxReservationHours, () => ruleFieldError(reglas().max));
+    validate(path.openingTime, () => ruleFieldError(reglas().opening));
+    validate(path.closingTime, () => ruleFieldError(reglas().closing));
     required(path.location, { message: 'Marcá la ubicación del espacio en el mapa' });
     validate(path.floor, (ctx) => ctx.value() === null || Number.isInteger(ctx.value())
       ? null
@@ -94,8 +103,11 @@ export class SpaceEdit {
 
   error = signal('');
   guardando = signal(false);
+  // true cuando los datos y todos los cambios pendientes (imágenes, servicios) ya se guardaron y se redirige
+  private readonly edicionCompleta = signal(false);
 
   hasUnsavedChanges(): boolean {
+    if (this.edicionCompleta()) return false;
     const savedModel = this.savedModel();
     return (savedModel !== null && hasChangedFrom(this.model(), savedModel))
       || this.aEliminar().size > 0
@@ -182,13 +194,14 @@ export class SpaceEdit {
   onSubmit(event: Event) {
     event.preventDefault();
     const submittedModel = { ...this.model() };
-    const { location, floor, ...datos } = submittedModel;
+    const { location, floor, minReservationHours, maxReservationHours, openingTime, closingTime, ...datos } = submittedModel;
     if (!location || this.formEdit().invalid()) return;
+    const reglas = rulesFormToPayload({ minReservationHours, maxReservationHours, openingTime, closingTime });
     const idSpace = Number(this.id());
     this.guardando.set(true);
     this.error.set('');
 
-    this.spaceService.updateOwnedSpace(idSpace, { ...datos, ...(floor === null ? {} : { floor }), location }).pipe(
+    this.spaceService.updateOwnedSpace(idSpace, { ...datos, ...(floor === null ? {} : { floor }), ...reglas, location }).pipe(
       switchMap(() => {
         this.savedModel.set(submittedModel);
         return this.aplicarCambiosPendientes(idSpace);
@@ -197,6 +210,8 @@ export class SpaceEdit {
       next: (fallidos) => {
         const { imagenesBorrado, imagenesSubida, serviciosBorrado, serviciosAlta } = fallidos;
         if (Object.values(fallidos).every(lista => lista.length === 0)) {
+          // Se marca antes de navegar para que el guard de cambios sin guardar no se interponga
+          this.edicionCompleta.set(true);
           this.toastService.success('El espacio se actualizó correctamente.');
           this.router.navigate(['/espacios', idSpace]);
           return;

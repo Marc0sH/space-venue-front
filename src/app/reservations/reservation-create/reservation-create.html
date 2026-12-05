@@ -2,6 +2,17 @@
     <h2>Reserva el espacio</h2>
     <p class="form-intro">Completá los datos para solicitar tu reserva. También podés elegir la fecha haciendo clic en el calendario.</p>
 
+    @if (rulesNote(); as rules) {
+        <ul class="rules-note" aria-label="Condiciones de reserva de este espacio">
+            @if (rules.schedule) {
+                <li><span class="material-symbols-outlined" aria-hidden="true">schedule</span><span>Horario: {{ rules.schedule }}</span></li>
+            }
+            @if (rules.duration) {
+                <li><span class="material-symbols-outlined" aria-hidden="true">timer</span><span>Duración: {{ rules.duration }}</span></li>
+            }
+        </ul>
+    }
+
     <form (submit)="onSubmit($event)">
         <div class="form-group">
             <label for="title">Título del evento</label>
@@ -46,7 +57,7 @@
             </div>
         </div>
 
-        <small class="field-help">La duración mínima es de 10 minutos y la máxima de 23 h 59 min.</small>
+        <small class="field-help">{{ durationHelp() }}</small>
 
         @if (untilDate(); as end) {
             <small class="field-help">El evento finaliza el {{ end | date:'dd/MM/yyyy' }} a las {{ end | date:'HH:mm' }}.</small>

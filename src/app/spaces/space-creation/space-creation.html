@@ -30,6 +30,38 @@
             <app-form-error-message [campo]="formSpaceCreation.bufferTime()"></app-form-error-message>
         </div>
 
+        <div class="reglas-reserva">
+            <span class="titulo-campo">Reglas de reserva (opcional)</span>
+            <p class="ayuda-campo">Dejá los campos vacíos si no querés limitar la duración o el horario de las reservas.</p>
+
+            <div class="par-campos">
+                <div class="campo">
+                    <label for="minReservationHours">Duración mínima (horas)</label>
+                    <input id="minReservationHours" type="number" step="1" placeholder="Sin mínimo" [formField]="formSpaceCreation.minReservationHours">
+                    <app-form-error-message [campo]="formSpaceCreation.minReservationHours()"></app-form-error-message>
+                </div>
+                <div class="campo">
+                    <label for="maxReservationHours">Duración máxima (horas)</label>
+                    <input id="maxReservationHours" type="number" step="1" placeholder="Sin máximo" [formField]="formSpaceCreation.maxReservationHours">
+                    <app-form-error-message [campo]="formSpaceCreation.maxReservationHours()"></app-form-error-message>
+                </div>
+            </div>
+
+            <div class="par-campos">
+                <div class="campo">
+                    <label for="openingTime">Se puede reservar desde</label>
+                    <input id="openingTime" type="time" [formField]="formSpaceCreation.openingTime">
+                    <app-form-error-message [campo]="formSpaceCreation.openingTime()"></app-form-error-message>
+                </div>
+                <div class="campo">
+                    <label for="closingTime">Hasta</label>
+                    <input id="closingTime" type="time" [formField]="formSpaceCreation.closingTime">
+                    <app-form-error-message [campo]="formSpaceCreation.closingTime()"></app-form-error-message>
+                </div>
+            </div>
+            <p class="ayuda-campo">Las reservas tienen que empezar y terminar el mismo día, dentro de ese horario.</p>
+        </div>
+
         <div class="servicios">
         @if (mostrarFormServicio()) {
         <app-service-creation (dataEntry)="addServices($event)"></app-service-creation>
@@ -89,7 +121,7 @@
             }
         </div>
 
-        <button type="submit" [disabled]="formSpaceCreation().invalid() || saving() || espacioCreado()">
+        <button type="submit" [disabled]="formSpaceCreation().invalid() || saving() || espacioCreado() || creacionCompleta()">
             {{saving() ? 'Publicando...' : 'Publicar'}}
         </button>
 

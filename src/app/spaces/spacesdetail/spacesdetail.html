@@ -103,6 +103,18 @@
               <span class="material-symbols-outlined">event</span>
               Publicado: {{ s.publicationDate }}
             </span>
+            @if (scheduleSummary(s); as horario) {
+              <span class="chip">
+                <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+                Horario: {{ horario }}
+              </span>
+            }
+            @if (durationSummary(s); as duracion) {
+              <span class="chip">
+                <span class="material-symbols-outlined" aria-hidden="true">timer</span>
+                Duración de la reserva: {{ duracion }}
+              </span>
+            }
           </div>
         </section>
 
