@@ -19,7 +19,7 @@
     </form>
 
     <div class="filtros">
-        <select [value]="estado()" (change)="estado.set($any($event.target).value)">
+        <select [value]="estado()" (change)="cambiarFiltroEstado($any($event.target).value)">
             <option value="Todos">Todos los estados</option>
             <option value="Activos">Activas</option>
             <option value="Inactivos">Inactivas (cualquier motivo)</option>
@@ -41,8 +41,7 @@
         }
 
         <p class="resumen">
-            {{ usuarios.value()?.length }} {{ hayFiltros() ? 'resultados' : 'usuarios en total' }}
-            · {{ cantidadInactivos() }} desactivados
+            {{ usuarios.value()?.page?.totalElements ?? 0 }} {{ hayFiltros() || estado() !== 'Todos' ? 'resultados' : 'usuarios en total' }}
         </p>
 
         <div class="tabla-container">
@@ -60,7 +59,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @for (u of usuariosFiltrados(); track u.idConsumer) {
+                    @for (u of lista(); track u.idConsumer) {
                         <tr [class.inactivo]="!u.credentials?.isActive">
                             <td>{{ u.idConsumer }}</td>
                             <td>
@@ -142,5 +141,7 @@
                 </tbody>
             </table>
         </div>
+
+        <app-paginator [page]="usuarios.value()" (pageChange)="page.set($event)"></app-paginator>
     }
 </section>

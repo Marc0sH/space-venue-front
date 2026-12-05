@@ -11,6 +11,7 @@ import {
   etiquetaEstadoReserva,
 } from '../../models/reservation.model';
 import { ListMySpaces } from '../../spaces/list-my-spaces/list-my-spaces';
+import { Paginator } from '../../common/paginator/paginator';
 
 interface CalendarDay {
   dayNumber: number;
@@ -21,7 +22,7 @@ interface CalendarDay {
 }
 
 @Component({
-  imports: [RouterLink, DatePipe, CurrencyPipe, ListMySpaces],
+  imports: [RouterLink, DatePipe, CurrencyPipe, ListMySpaces, Paginator],
   selector: 'app-reservation-owner-list',
   styleUrl: './reservation-owner-list.css',
   templateUrl: './reservation-owner-list.html',
@@ -45,7 +46,10 @@ export class ReservationOwnerList {
     title: '',
     date: '',
   });
-  readonly reservations = this.reservationService.getOwnerReservations(this.filters);
+  //Página actual (el back devuelve de a 10); vuelve a 0 cada vez que cambia un filtro
+  readonly page = signal(0);
+  readonly reservations = this.reservationService.getOwnerReservations(this.filters, this.page);
+  readonly lista = computed(() => (this.reservations.hasValue() ? this.reservations.value().content : []));
   readonly spaces = signal<Space[]>([]);
 
   readonly quickStatuses = [
@@ -152,7 +156,7 @@ export class ReservationOwnerList {
   });
 
   constructor() {
-    this.spaceService.getSpacesByOwnerLogged().subscribe((spacesList) => {
+    this.spaceService.getAllOwnedSpaces().subscribe((spacesList) => {
       this.spaces.set(spacesList);
       if (spacesList.length > 0 && !this.calendarSpaceId()) {
         this.calendarSpaceId.set(String(spacesList[0].idSpace));
@@ -169,6 +173,7 @@ export class ReservationOwnerList {
 
   setFilter(key: keyof OwnerReservationFilters, value: string) {
     this.filters.update((f) => ({ ...f, [key]: value }));
+    this.page.set(0);
   }
 
   toggleDateFilter(dateStr: string) {
@@ -178,6 +183,7 @@ export class ReservationOwnerList {
 
   clearFilters() {
     this.filters.set({ idSpace: '', status: '', title: '', date: '' });
+    this.page.set(0);
   }
 
   prevMonth() {

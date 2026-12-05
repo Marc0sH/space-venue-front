@@ -1,40 +1,23 @@
 import { HttpClient, httpResource } from '@angular/common/http';
-import { inject, Service, Signal, signal } from '@angular/core';
+import { inject, Service, Signal } from '@angular/core';
 import { switchMap } from 'rxjs';
 import { environment } from '../../environments/enviroment';
-import { NewSpace, Space, SpaceSearch, SpaceUpdate } from '../models/space.model';
+import { NewSpace, Space, SpaceQuery, SpaceUpdate } from '../models/space.model';
+import { Page } from '../models/page.model';
 import { ImageUploadUrl, SpaceImage } from '../models/space-image.model';
-import { NearbyFilter } from '../models/location.model';
 
 @Service()
 export class Spaceservice {
     protected readonly http = inject(HttpClient)
 
-    //Filtrado de espacios (permite reutilización)
-    spaceListFiltration(spaces : Space[], order : string){
-      let lista = [...spaces];
-      if (order === 'Precio') {
-        lista.sort((a, b) => a.basePrice - b.basePrice);
-      } else if (order === 'Nombre') {
-        lista.sort((a, b) => a.nameSpace.localeCompare(b.nameSpace));
+    //Orden elegido en el filtro -> parámetro sort del back. Siempre termina en idSpace para que las páginas sean estables
+    spaceSort(order: string): string[] {
+      switch (order) {
+        case 'Precio': return ['basePrice,asc', 'idSpace,desc'];
+        case 'Nombre': return ['nameSpace,asc', 'idSpace,desc'];
+        case 'Rating': return ['rating,desc', 'idSpace,desc'];
+        default: return ['idSpace,desc'];
       }
-      else if (order === 'Rating') {
-        lista.sort((a,b) => b.rating - a.rating )
-      }
-
-      return lista;
-    }
-
-    //Filtra por nombre (sin distinguir mayúsculas ni tildes), por rango de precio base y por calificación promedio mínima
-    spaceListSearch(spaces: Space[], busqueda: SpaceSearch) {
-      const normalizar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-      const nombre = normalizar(busqueda.nombre);
-      return spaces.filter(s =>
-        (!nombre || normalizar(s.nameSpace).includes(nombre)) &&
-        (busqueda.precioMin === null || s.basePrice >= busqueda.precioMin) &&
-        (busqueda.precioMax === null || s.basePrice <= busqueda.precioMax) &&
-        (busqueda.calificacionMin === null || (s.rating ?? 0) >= busqueda.calificacionMin)
-      );
     }
 
     //Arma la URL pública de una imagen a partir de la key guardada en el back
@@ -43,22 +26,46 @@ export class Spaceservice {
     }
 
     // Llamadas HTTP
-    //Sin filtro trae todos los espacios activos; con filtro, solo los que están dentro del radio
-    getSpaces(cercania: Signal<NearbyFilter | null> = signal(null)) {
-      return httpResource<Space[]>(() => {
-        const filtro = cercania();
-        if (!filtro) return { url: `${environment.apiUrl}/spaces` };
+    //Primeros espacios disponibles en el orden pedido (carruseles de la página principal)
+    getFirstSpaces(sort: string[], size: number) {
+      return httpResource<Page<Space>>(() => ({ url: `${environment.apiUrl}/spaces`, params: { sort, size } }));
+    }
+
+    //Listado de /espacios/todos: los filtros van en el body y la página y el orden en la URL.
+    //Se vuelve a pedir cada vez que cambia la consulta
+    searchSpaces(consulta: Signal<SpaceQuery>) {
+      return httpResource<Page<Space>>(() => {
+        const { busqueda, cercania, orden, page } = consulta();
         return {
           url: `${environment.apiUrl}/spaces/byfields`,
           method: 'POST',
-          body: { lat: filtro.latitude, lng: filtro.longitude, radious: filtro.radiusKm }
+          params: { page, size: 12, sort: this.spaceSort(orden) },
+          body: {
+            nameSpace: busqueda.nombre.trim() || null,
+            minPrice: busqueda.precioMin,
+            maxPrice: busqueda.precioMax,
+            minRating: busqueda.calificacionMin,
+            lat: cercania?.latitude ?? null,
+            lng: cercania?.longitude ?? null,
+            radious: cercania?.radiusKm ?? null,
+          }
         };
       });
     }
 
-    //Solo ADMIN: incluye los espacios inactivos
-    getAllSpaces() {
-      return httpResource<Space[]>(() => `${environment.apiUrl}/spaces/showinactives`);
+    //Solo ADMIN: incluye los espacios inactivos. estado es Todos, Activos, Inactivos o un motivo de baja
+    getAllSpaces(consulta: Signal<{ texto: string, estado: string, page: number }>) {
+      return httpResource<Page<Space>>(() => {
+        const { texto, estado, page } = consulta();
+        const params: Record<string, string | number | boolean> = { page, size: 15 };
+        if (texto.trim()) params['q'] = texto.trim();
+        if (estado === 'Activos') params['active'] = true;
+        else if (estado !== 'Todos') {
+          params['active'] = false;
+          if (estado !== 'Inactivos') params['reason'] = estado;
+        }
+        return { url: `${environment.apiUrl}/spaces/showinactives`, params };
+      });
     }
 
     //Solo ADMIN: activa o desactiva un espacio
@@ -74,8 +81,16 @@ export class Spaceservice {
       return this.http.post<{ idSpace: number }>(`${environment.apiUrl}/spaces/ownedspace`, space)
     }
 
-    getSpacesByOwnerLogged() {
-      return this.http.get<Space[]>(`${environment.apiUrl}/spaces/ownedspaces`);
+    //"Mis espacios", de a una página
+    getSpacesByOwnerLogged(page: number, orden: string) {
+      return this.http.get<Page<Space>>(`${environment.apiUrl}/spaces/ownedspaces`, {
+        params: { page, size: 10, sort: this.spaceSort(orden) }
+      });
+    }
+
+    //Todos los espacios propios sin paginar (id y nombre alcanzan), para los selectores del panel del oferente
+    getAllOwnedSpaces() {
+      return this.http.post<Space[]>(`${environment.apiUrl}/spaces/ownedspaces/byfields`, {});
     }
 
     //Edita los datos de un espacio propio. El back lo deja inactivo hasta que un admin lo vuelva a aprobar

@@ -15,10 +15,10 @@
         <p class="error">{{ error() }}</p>
     } @else {
         <div class="spaces-grid">
-            @for (s of spacesOrdenados(); track s.idSpace) {
+            @for (s of spaces(); track s.idSpace) {
                 <app-spacescard [space]="s"></app-spacescard>
             } @empty {
-                @if (sinResultadosBusqueda()) {
+                @if (hayBusqueda()) {
                     <p>Ningún espacio coincide con la búsqueda</p>
                 } @else if (cercania(); as c) {
                     <p>No hay espacios a menos de {{ c.radiusKm }} km de tu ubicación</p>
@@ -27,5 +27,7 @@
                 }
             }
         </div>
+
+        <app-paginator [page]="resultado.value()" (pageChange)="page.set($event)"></app-paginator>
     }
 </section>

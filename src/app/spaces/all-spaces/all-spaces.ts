@@ -2,12 +2,13 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Spaceservice } from '../spaceservice';
 import { Spacescard } from '../spacescard/spacescard';
 import { SpaceFilter } from '../space-filter/space-filter';
-import { SpaceSearch } from '../../models/space.model';
+import { SpaceQuery, SpaceSearch } from '../../models/space.model';
 import { NearbyFilter } from '../../models/location.model';
+import { Paginator } from '../../common/paginator/paginator';
 
-//Lista completa de espacios activos, con filtros de orden, cercanía, nombre, precio y calificación
+//Lista paginada de espacios activos. El orden, la cercanía, el nombre, el precio y la calificación se filtran en el back
 @Component({
-  imports: [Spacescard, SpaceFilter],
+  imports: [Spacescard, SpaceFilter, Paginator],
   selector: 'app-all-spaces',
   styleUrl: './all-spaces.css',
   templateUrl: './all-spaces.html',
@@ -15,37 +16,44 @@ import { NearbyFilter } from '../../models/location.model';
 export class AllSpaces {
   private readonly spaceService = inject(Spaceservice)
   readonly cercania = signal<NearbyFilter | null>(null);
-  private readonly spacesResource = this.spaceService.getSpaces(this.cercania);
-
-  readonly spaces = computed(() => this.spacesResource.value() ?? []);
-
   readonly orden = signal('Sin ordenar');
   readonly busqueda = signal<SpaceSearch>({ nombre: '', precioMin: null, precioMax: null, calificacionMin: null });
-  readonly spacesOrdenados = computed(() =>
-    this.spaceService.spaceListFiltration(
-      this.spaceService.spaceListSearch(this.spaces(), this.busqueda()),
-      this.orden(),
-    ),
-  );
-  //true si hay espacios pero la búsqueda los descarta a todos
-  readonly sinResultadosBusqueda = computed(() => this.spaces().length > 0 && this.spacesOrdenados().length === 0);
+  readonly page = signal(0);
 
-  readonly loading = this.spacesResource.isLoading;
+  private readonly consulta = computed<SpaceQuery>(() => ({
+    busqueda: this.busqueda(),
+    cercania: this.cercania(),
+    orden: this.orden(),
+    page: this.page(),
+  }));
+  readonly resultado = this.spaceService.searchSpaces(this.consulta);
+  readonly spaces = computed(() => this.resultado.value()?.content ?? []);
+
+  readonly hayBusqueda = computed(() => {
+    const b = this.busqueda();
+    return b.nombre.trim() !== '' || b.precioMin !== null || b.precioMax !== null || b.calificacionMin !== null;
+  });
+
+  readonly loading = this.resultado.isLoading;
   readonly error = computed(() =>
-    this.spacesResource.error()
+    this.resultado.error()
       ? 'No se pudieron cargar los espacios'
       : null,
   );
 
+  //Cualquier cambio de filtro u orden vuelve a la primera página
   cambiarOrden(orden: string) {
     this.orden.set(orden)
+    this.page.set(0)
   }
 
   cambiarBusqueda(busqueda: SpaceSearch) {
     this.busqueda.set(busqueda)
+    this.page.set(0)
   }
 
   cambiarCercania(cercania: NearbyFilter | null) {
     this.cercania.set(cercania)
+    this.page.set(0)
   }
 }
