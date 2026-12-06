@@ -44,14 +44,24 @@ export class Spaceservice {
 
     // Llamadas HTTP
     //Sin filtro trae todos los espacios activos; con filtro, solo los que están dentro del radio
-    getSpaces(cercania: Signal<NearbyFilter | null> = signal(null)) {
+    getSpaces(
+      cercania: Signal<NearbyFilter | null> = signal(null),
+      capacity: Signal<number | null> = signal(null),
+      nameSpace: Signal<string> = signal(''),
+    ) {
       return httpResource<Space[]>(() => {
         const filtro = cercania();
-        if (!filtro) return { url: `${environment.apiUrl}/spaces` };
+        const cantidad = capacity();
+        const nombre = nameSpace().trim();
+        if (!filtro && cantidad === null) return { url: `${environment.apiUrl}/spaces` };
         return {
           url: `${environment.apiUrl}/spaces/byfields`,
           method: 'POST',
-          body: { lat: filtro.latitude, lng: filtro.longitude, radious: filtro.radiusKm }
+          body: {
+            ...(filtro ? { lat: filtro.latitude, lng: filtro.longitude, radious: filtro.radiusKm } : {}),
+            ...(nombre ? { nameSpace: nombre } : {}),
+            ...(cantidad === null ? {} : { capacity: cantidad }),
+          }
         };
       });
     }

@@ -103,6 +103,12 @@
               <span class="material-symbols-outlined">event</span>
               Publicado: {{ s.publicationDate }}
             </span>
+            @if (capacitySummary(s); as capacity) {
+              <span class="chip">
+                <span class="material-symbols-outlined" aria-hidden="true">groups</span>
+                Capacidad informada: {{ capacity }}
+              </span>
+            }
             @if (scheduleSummary(s); as horario) {
               <span class="chip">
                 <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
@@ -116,6 +122,9 @@
               </span>
             }
           </div>
+          @if (capacitySummary(s)) {
+            <p class="muted">Es un dato orientativo: no garantiza ni controla el aforo real, no modifica el precio ni impide solicitudes o reservas.</p>
+          }
         </section>
 
         <!-- Disponibilidad (solo usuarios logueados) -->

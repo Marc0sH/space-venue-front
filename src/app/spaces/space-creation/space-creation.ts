@@ -15,10 +15,12 @@ import { mensajeDeError } from '../../common/http-error';
 import { hasChangedFrom } from '../../common/unsaved-changes';
 import { UnsavedChangesDirective } from '../../common/unsaved-changes.directive';
 import { ToastService } from '../../common/toast-service';
-import { EMPTY_RESERVATION_RULES_FORM, ReservationRulesForm, reservationRulesErrors, ruleFieldError, rulesFormToPayload } from '../reservation-rules';
+import { capacityErrors, capacityFieldError, EMPTY_RESERVATION_RULES_FORM, ReservationRulesForm, reservationRulesErrors, ruleFieldError, rulesFormToPayload } from '../reservation-rules';
 
 // La ubicación queda vacía hasta que se marca en el mapa
-type SpaceForm = Omit<NewSpace, 'location' | 'floor' | keyof ReservationRulesForm> & ReservationRulesForm & { location: Coordinates | null; floor: number | null }
+type SpaceForm = Omit<NewSpace, 'location' | 'floor' | 'minCapacity' | 'maxCapacity' | keyof ReservationRulesForm>
+  & ReservationRulesForm
+  & { location: Coordinates | null; floor: number | null; minCapacity: number | null; maxCapacity: number | null }
 
 const INITIAL_SPACE_FORM: SpaceForm = {
   location: null,
@@ -27,6 +29,8 @@ const INITIAL_SPACE_FORM: SpaceForm = {
   description: '',
   basePrice: 0,
   bufferTime: 0,
+  minCapacity: null,
+  maxCapacity: null,
   ...EMPTY_RESERVATION_RULES_FORM,
   services: [],
 };
@@ -61,6 +65,9 @@ mostrarFormServicio = signal(false)
     validate(path.maxReservationHours, () => ruleFieldError(reglas().max));
     validate(path.openingTime, () => ruleFieldError(reglas().opening));
     validate(path.closingTime, () => ruleFieldError(reglas().closing));
+    const capacidad = () => capacityErrors(this.model());
+    validate(path.minCapacity, () => capacityFieldError(capacidad().min));
+    validate(path.maxCapacity, () => capacityFieldError(capacidad().max));
     required(path.location, { message: 'Marcá la ubicación del espacio en el mapa' });
     validate(path.floor, (ctx) => ctx.value() === null || Number.isInteger(ctx.value())
       ? null

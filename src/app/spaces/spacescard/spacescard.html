@@ -26,4 +26,7 @@
     <span class="price-amount">${{ space().basePrice }}</span>
     <span class="price-unit">/ hora</span>
   </p>
+  @if (capacitySummary(space()); as capacity) {
+    <p class="capacity">Capacidad informada: {{ capacity }}</p>
+  }
 </div>

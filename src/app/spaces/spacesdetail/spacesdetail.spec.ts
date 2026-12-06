@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { environment } from '../../../environments/enviroment';
-import { Space } from '../../models/space.model';
+import { capacitySummary, Space } from '../../models/space.model';
 import { SpaceImage } from '../../models/space-image.model';
 import { Spacesdetail } from './spacesdetail';
 
@@ -15,7 +15,6 @@ describe('Spacesdetail', () => {
     idSpace: 1,
     consumerOwner: { idConsumer: 1, firstname: 'Test', lastname: 'User' },
     location: { idLocation: 1, latitude: -34.6, longitude: -58.4 },
-    cancellationPolicies: null,
     nameSpace: 'Salón',
     description: '',
     basePrice: 0,
@@ -41,6 +40,13 @@ describe('Spacesdetail', () => {
     fixture.componentRef.setInput('id', '1');
     http = TestBed.inject(HttpTestingController);
     TestBed.tick(); // Dispara los pedidos de los httpResource sin esperar la respuesta
+  });
+
+  it('formats capacity only for the bounds that are declared', () => {
+    expect(capacitySummary({ minCapacity: 20, maxCapacity: 100 })).toBe('20–100 personas');
+    expect(capacitySummary({ minCapacity: 20, maxCapacity: null })).toBe('Mínimo 20 personas');
+    expect(capacitySummary({ minCapacity: null, maxCapacity: 100 })).toBe('Aforo máximo 100 personas');
+    expect(capacitySummary({ minCapacity: null, maxCapacity: null })).toBeNull();
   });
 
   async function responder(respuesta: Space, images: SpaceImage[] = []) {

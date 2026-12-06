@@ -30,6 +30,14 @@
                 }
             </select>
         </div>
+
+        <div class="field field-capacidad">
+            <label for="capacity">Cantidad de asistentes</label>
+            <input id="capacity" type="number" min="1" step="1" inputmode="numeric"
+                placeholder="Personas" [value]="capacity() ?? ''" (input)="cambiarCapacidad($event)">
+        </div>
+
+        <p class="capacity-notice">El rango informado es orientativo: no garantiza ni controla el aforo real, no cambia el precio ni impide reservas.</p>
     }
 
     @if (conCercania()) {

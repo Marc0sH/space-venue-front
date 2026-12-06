@@ -139,6 +139,13 @@
   color: var(--theme-muted);
 }
 
+.capacity {
+  margin: 0;
+  color: var(--theme-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
 /* Estado Inactivo */
 .SpaceCard.inactivo {
   opacity: 0.7;

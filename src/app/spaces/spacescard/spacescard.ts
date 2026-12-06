@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { Space, etiquetaEstadoEspacio } from '../../models/space.model';
+import { capacitySummary, Space, etiquetaEstadoEspacio } from '../../models/space.model';
 import { Router } from '@angular/router';
 import { Spaceservice } from '../spaceservice';
 import { SpaceImage } from '../../models/space-image.model';
@@ -14,6 +14,7 @@ import { DecimalPipe } from '@angular/common';
 export class Spacescard {
   space = input.required<Space>()
   protected readonly etiquetaEstado = etiquetaEstadoEspacio
+  protected readonly capacitySummary = capacitySummary;
   private router = inject(Router)
   salida = output<Space>()
   id = computed(()=> this.space().idSpace.toString())

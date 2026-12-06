@@ -123,6 +123,14 @@
   gap: 10px;
 }
 
+.capacity-notice {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--theme-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
 /* Mobile: un campo por renglón y botones a todo el ancho */
 @media (max-width: 639px) {
   .filters.filters-completos {

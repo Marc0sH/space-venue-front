@@ -19,6 +19,16 @@ export interface ReservationRulesForm {
   closingTime: string;
 }
 
+export interface CapacityForm {
+  minCapacity: number | null;
+  maxCapacity: number | null;
+}
+
+export interface CapacityErrors {
+  min: string | null;
+  max: string | null;
+}
+
 export const EMPTY_RESERVATION_RULES_FORM: ReservationRulesForm = {
   minReservationHours: null,
   maxReservationHours: null,
@@ -115,9 +125,32 @@ export function reservationRulesErrors(form: ReservationRulesForm): ReservationR
   return errors;
 }
 
+export function capacityErrors(form: CapacityForm): CapacityErrors {
+  const errors: CapacityErrors = { min: null, max: null };
+  const min = form.minCapacity;
+  const max = form.maxCapacity;
+
+  if (min !== null && (!Number.isFinite(min) || min <= 0)) {
+    errors.min = 'El mínimo de personas debe ser mayor a 0';
+  }
+  if (max !== null) {
+    if (!Number.isFinite(max) || max <= 0) {
+      errors.max = 'El aforo máximo debe ser mayor a 0';
+    } else if (min !== null && errors.min === null && max < min) {
+      errors.max = 'El mínimo de personas no puede superar el aforo máximo';
+    }
+  }
+
+  return errors;
+}
+
 /** Formato de error que esperan los validate() de los formularios con signals. */
 export function ruleFieldError(message: string | null) {
   return message ? { kind: 'regla-de-reserva', message } : null;
+}
+
+export function capacityFieldError(message: string | null) {
+  return message ? { kind: 'capacidad-invalida', message } : null;
 }
 
 /** Error si la duración de la reserva no respeta el mínimo/máximo del espacio. */
