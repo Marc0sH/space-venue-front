@@ -1,8 +1,9 @@
-import { effect, inject, Service, signal, untracked } from '@angular/core';
+import { effect, inject, Service, Signal, signal, untracked } from '@angular/core';
 import { environment } from '../../../environments/enviroment';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { Session } from '../../auth/session/session';
 import { Notificacion } from '../../models/notification.model';
+import { Page } from '../../models/page.model';
 import { tap } from 'rxjs';
 import { codigoDeError, esCodigoDeErrorDeSesion } from '../../common/http-error';
 
@@ -135,8 +136,12 @@ export class Notificationservice {
         });
     }
 
-    getNotification(){
-        return httpResource<Notificacion[]>(() => `${this.baseUrl}/me`)
+    //De a 10 por página; el back ya las devuelve de la más nueva a la más vieja
+    getNotification(page: Signal<number>){
+        return httpResource<Page<Notificacion>>(() => ({
+            url: `${this.baseUrl}/me`,
+            params: { page: page(), size: 10 }
+        }))
     }
 
     getUnseen(){

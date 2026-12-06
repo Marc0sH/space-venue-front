@@ -4,6 +4,7 @@ import { User } from '../user';
 import { Session } from '../../auth/session/session';
 import { ConsumerFilter, ImpactoCuenta, Rol, etiquetaEstadoCuenta, etiquetaRol } from '../../models/user.model';
 import { mensajeDeError } from '../../common/http-error';
+import { Paginator } from '../../common/paginator/paginator';
 
 //Operación esperando confirmación del admin. impacto es null mientras carga (o si no hace falta, como al pasar a oferente)
 interface Pendiente {
@@ -19,7 +20,7 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 const FILTRO_VACIO: ConsumerFilter = { firstname: null, lastname: null, email: null, phone: null, username: null };
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, Paginator],
   selector: 'app-admin-users',
   styleUrl: './admin-users.css',
   templateUrl: './admin-users.html',
@@ -42,30 +43,14 @@ export class AdminUsers {
   readonly borrador = signal<ConsumerFilter>(FILTRO_VACIO);
   //Filtro aplicado: cada cambio dispara una nueva búsqueda en el back. Vacío = trae todos
   private readonly filtro = signal<ConsumerFilter>(FILTRO_VACIO);
-  readonly usuarios = this.userService.searchUsers(this.filtro);
+  //Estado de la cuenta ('Todos', 'Activos', 'Inactivos' o un motivo de baja) y página: también se filtran en el back
+  readonly estado = signal<string>('Todos');
+  readonly page = signal(0);
+  readonly usuarios = this.userService.searchUsers(this.filtro, this.estado, this.page);
+  readonly lista = computed(() => (this.usuarios.hasValue() ? this.usuarios.value().content : []));
 
   readonly etiquetaEstado = etiquetaEstadoCuenta;
   readonly etiquetaRol = etiquetaRol;
-
-  //El back no filtra por estado, así que este filtro se aplica sobre los resultados.
-  //Los motivos de baja (USER_REQUEST, ADMIN) también se pueden elegir como filtro
-  readonly estado = signal<string>('Todos');
-
-  readonly usuariosFiltrados = computed(() =>
-    (this.usuarios.value() ?? []).filter(u => {
-      const c = u.credentials;
-      switch (this.estado()) {
-        case 'Todos': return true;
-        case 'Activos': return c?.isActive;
-        case 'Inactivos': return !c?.isActive;
-        default: return !c?.isActive && c?.deactivationReason === this.estado();
-      }
-    })
-  );
-
-  readonly cantidadInactivos = computed(() =>
-    (this.usuarios.value() ?? []).filter(u => !u.credentials?.isActive).length
-  );
 
   readonly hayFiltros = computed(() => Object.values(this.filtro()).some(v => v != null));
 
@@ -77,6 +62,7 @@ export class AdminUsers {
     //Los vacíos van como null: el back los ignora (si phone fuera '' no matchearía nada)
     const limpio = (v: string | null) => v?.trim() || null;
     const b = this.borrador();
+    this.page.set(0);
     this.filtro.set({
       firstname: limpio(b.firstname),
       lastname: limpio(b.lastname),
@@ -93,7 +79,7 @@ export class AdminUsers {
   //El select no cambia hasta que se confirma: vuelve al rol actual y se abre la confirmación
   pedirCambioRol(id: number, select: HTMLSelectElement) {
     const rol = select.value as Rol;
-    const actual = this.usuarios.value()?.find(u => u.idConsumer === id)?.credentials?.rol;
+    const actual = this.lista().find(u => u.idConsumer === id)?.credentials?.rol;
     if (actual) select.value = actual;
     if (rol === actual) return;
     //Pasar a oferente no tiene consecuencias sobre espacios ni reservas: no hace falta calcular el impacto
@@ -131,7 +117,7 @@ export class AdminUsers {
 
   //Texto de la confirmación: qué se hace y qué consecuencias tiene
   lineasConfirmacion(p: Pendiente): string[] {
-    const usuario = this.usuarios.value()?.find(u => u.idConsumer === p.id);
+    const usuario = this.lista().find(u => u.idConsumer === p.id);
     const nombre = usuario ? `${usuario.firstname} ${usuario.lastname}`.trim() || usuario.credentials?.username : 'el usuario';
     if (p.tipo === 'ROL' && p.rol === 'ROLE_OFFERER') {
       return [`¿Pasar a ${nombre} a oferente? Va a poder publicar espacios.`];
@@ -161,17 +147,23 @@ export class AdminUsers {
     return lineas;
   }
 
+  cambiarFiltroEstado(estado: string) {
+    this.estado.set(estado);
+    this.page.set(0);
+  }
+
   cambiarEstado(id: number, active: boolean) {
     this.actualizando.set(id);
     this.error.set(null);
     this.userService.setUserStatus(id, active).subscribe({
       next: () => {
         //Actualizamos la lista local en vez de volver a buscar (mismo criterio que el back para el motivo)
-        this.usuarios.value.update(lista =>
-          lista?.map(u => u.idConsumer === id
+        this.usuarios.update(pagina => pagina && {
+          ...pagina,
+          content: pagina.content.map(u => u.idConsumer === id
             ? { ...u, credentials: { ...u.credentials, isActive: active, deactivationReason: active ? null : 'ADMIN' } }
             : u)
-        );
+        });
         this.pendiente.set(null);
         this.actualizando.set(null);
       },
@@ -191,9 +183,10 @@ export class AdminUsers {
     this.aviso.set(null);
     this.userService.setUserRol(id, rol).subscribe({
       next: (res) => {
-        this.usuarios.value.update(lista =>
-          lista?.map(u => u.idConsumer === id ? { ...u, credentials: { ...u.credentials, rol } } : u)
-        );
+        this.usuarios.update(pagina => pagina && {
+          ...pagina,
+          content: pagina.content.map(u => u.idConsumer === id ? { ...u, credentials: { ...u.credentials, rol } } : u)
+        });
         this.aviso.set(res?.mensaje ?? 'Rol actualizado');
         this.pendiente.set(null);
         this.cambiandoRol.set(null);
@@ -209,5 +202,6 @@ export class AdminUsers {
   limpiar() {
     this.borrador.set(FILTRO_VACIO);
     this.filtro.set(FILTRO_VACIO);
+    this.page.set(0);
   }
 }

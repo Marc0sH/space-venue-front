@@ -5,14 +5,19 @@
     } @else if (comments.isLoading()) {
         <p class="list-message" role="status">Cargando reseñas...</p>
     } @else if (comments.hasValue()) {
-        @for (c of commentsListFiltered(); track c.idComment) {
+        @for (c of lista(); track c.idComment) {
             <app-comment-view-card
                 [comment]="c"
                 (deleted)="onCommentChanged()"
                 (updated)="onCommentChanged()">
             </app-comment-view-card>
         } @empty {
-            <p class="list-message">Todavía no hay reseñas para este espacio.</p>
+            @if (hayFiltros()) {
+                <p class="list-message">No hay reseñas que coincidan con los filtros.</p>
+            } @else {
+                <p class="list-message">Todavía no hay reseñas para este espacio.</p>
+            }
         }
-    } 
+        <app-paginator [page]="comments.value()" (pageChange)="page.set($event)"></app-paginator>
+    }
 </section>

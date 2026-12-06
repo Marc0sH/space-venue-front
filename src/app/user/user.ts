@@ -3,6 +3,7 @@ import { environment } from '../../environments/enviroment';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { AccionImpacto, ConsumerFilter, ImpactoCuenta, Rol, UserProfileData, UserUpdate } from '../models/user.model';
 import { Session } from '../auth/session/session';
+import { Page } from '../models/page.model';
 
 @Service()
 export class User {
@@ -25,13 +26,19 @@ export class User {
         return httpResource<UserProfileData>(() => id() != null ? `${this.baseUrl}/${id()}` : undefined);
     }
 
-    //Solo ADMIN: busca cuentas (activas e inactivas) filtrando en el back. Se vuelve a pedir cada vez que cambia el filtro
-    searchUsers(filtro: () => ConsumerFilter){
-        return httpResource<UserProfileData[]>(() => ({
-            url: `${this.baseUrl}/byfields`,
-            method: 'POST',
-            body: filtro()
-        }));
+    //Solo ADMIN: busca cuentas filtrando en el back, de a 15. Se vuelve a pedir cada vez que cambia el filtro, el estado o la página.
+    //estado: 'Todos', 'Activos', 'Inactivos' o un motivo de baja (USER_REQUEST, ADMIN)
+    searchUsers(filtro: () => ConsumerFilter, estado: () => string, page: () => number){
+        return httpResource<Page<UserProfileData>>(() => {
+            const params: Record<string, string | number | boolean> = { page: page(), size: 15 };
+            const e = estado();
+            if (e === 'Activos') params['active'] = true;
+            else if (e !== 'Todos') {
+                params['active'] = false;
+                if (e !== 'Inactivos') params['reason'] = e;
+            }
+            return { url: `${this.baseUrl}/byfields`, method: 'POST', body: filtro(), params };
+        });
     }
 
     setUserStatus(id: number, active: boolean) {

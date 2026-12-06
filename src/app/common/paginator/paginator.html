@@ -1,0 +1,7 @@
+@if (total() > 1) {
+    <nav class="paginator" aria-label="Paginación">
+        <button type="button" [disabled]="actual() === 0" (click)="ir(actual() - 1)">‹ Anterior</button>
+        <span>Página {{ actual() + 1 }} de {{ total() }}</span>
+        <button type="button" [disabled]="actual() >= total() - 1" (click)="ir(actual() + 1)">Siguiente ›</button>
+    </nav>
+}

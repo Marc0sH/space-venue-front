@@ -17,20 +17,19 @@ export class Spaceslist {
   private readonly notificationService = inject(Notificationservice);
   protected readonly sessionService = inject(Session);
 
-  private readonly spacesResource = this.spaceService.getSpaces();
+  // Cada carrusel pide solo sus 10 espacios: los mejor valorados y los publicados más recientemente
+  private readonly topResource = this.spaceService.getFirstSpaces(['rating,desc', 'commentCount,desc', 'idSpace,desc'], 10);
+  private readonly recentResource = this.spaceService.getFirstSpaces(['publicationDate,desc', 'idSpace,desc'], 10);
 
-  readonly spaces = computed(() => this.spacesResource.value() ?? []);
-
-  // Espacios que superan 4.5 de valoración, ordenados de mayor a menor rating
+  // Los que todavía no tienen reseñas no cuentan como "mejor valorados"
   readonly featuredSpaces = computed(() =>
-    this.spaces()
-      .filter((s) => s.rating > 4.5)
-      .sort((a, b) => b.rating - a.rating)
+    (this.topResource.value()?.content ?? []).filter((s) => s.commentCount > 0)
   );
+  readonly spaces = computed(() => this.recentResource.value()?.content ?? []);
 
-  readonly loading = this.spacesResource.isLoading;
+  readonly loading = computed(() => this.topResource.isLoading() || this.recentResource.isLoading());
   readonly error = computed(() =>
-    this.spacesResource.error()
+    this.topResource.error() || this.recentResource.error()
       ? 'No se pudieron cargar los espacios'
       : null,
   );

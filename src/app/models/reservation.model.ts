@@ -105,3 +105,12 @@ export interface OwnerReservationFilters {
     title: string,
     date: string
 }
+//Consulta paginada de "Mis reservas" o de las reservas de un espacio (idSpace vacío = las del usuario logueado)
+export interface ReservationListQuery {
+    idSpace: string,
+    status: string,
+    date: string,
+    text: string,
+    sort: string,
+    page: number
+}
