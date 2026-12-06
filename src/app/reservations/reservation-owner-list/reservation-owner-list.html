@@ -48,7 +48,7 @@
             <p class="panel-subtitle">Revisá el estado de cada reserva o ingresá al espacio correspondiente.</p>
           </div>
           @if (!reservations.isLoading() && !reservations.error()) {
-            <span class="count-pill">{{ reservations.value().length }} reservas</span>
+            <span class="count-pill">{{ reservations.value()?.page?.totalElements ?? 0 }} reservas</span>
           }
         </div>
 
@@ -101,7 +101,7 @@
         </div>
 
         <!-- Encabezado de columnas (desktop) -->
-        @if (!reservations.isLoading() && !reservations.error() && reservations.value().length > 0) {
+        @if (!reservations.isLoading() && !reservations.error() && lista().length > 0) {
           <div class="table-header" aria-hidden="true">
             <span>RESERVA / CLIENTE</span>
             <span>ESPACIO</span>
@@ -119,7 +119,7 @@
           } @else if (reservations.error()) {
             <p class="list-message fail">No se pudieron cargar las reservas. Intentá nuevamente.</p>
           } @else {
-            @for (r of reservations.value(); track r.id) {
+            @for (r of lista(); track r.id) {
               <article class="reservation-row">
                 <!-- Columna 1: Título de la reserva y consumidor -->
                 <div class="col-main">
@@ -191,6 +191,7 @@
                 <p>No hay reservas que coincidan con los filtros seleccionados.</p>
               </div>
             }
+            <app-paginator [page]="reservations.value()" (pageChange)="page.set($event)"></app-paginator>
           }
         </div>
       </section>

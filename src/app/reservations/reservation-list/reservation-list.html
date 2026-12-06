@@ -8,7 +8,7 @@
         }
     </header>
 
-    <!-- Pills rápidas de estado, con la cantidad de reservas de cada una -->
+    <!-- Pills rápidas de estado -->
     <div class="status-pills" role="tablist" aria-label="Filtrar por estado">
         @for (item of quickStatuses; track item.value) {
             <button
@@ -18,12 +18,11 @@
                 (click)="setFilter('status', item.value)"
             >
                 {{ item.label }}
-                <span class="pill-count">{{ counts()[item.value] ?? 0 }}</span>
             </button>
         }
     </div>
 
-    <!-- Barra compacta: búsqueda, espacio, fecha y orden -->
+    <!-- Barra compacta: búsqueda, fecha y orden -->
     <div class="compact-filters">
         <input
             type="text"
@@ -32,13 +31,6 @@
             (input)="setFilter('text', $any($event.target).value)"
             aria-label="Buscar por reserva, espacio o código"
         />
-
-        <select (change)="setFilter('idSpace', $any($event.target).value)" aria-label="Filtrar por espacio">
-            <option value="" [selected]="!filters().idSpace">Todos los espacios</option>
-            @for (s of spaceOptions(); track s.id) {
-                <option [value]="s.id" [selected]="filters().idSpace === s.id">{{ s.name }}</option>
-            }
-        </select>
 
         <input
             type="date"
@@ -64,18 +56,19 @@
         } @else if (error()) {
             <p class="list-message fail">{{error()}}</p>
         } @else {
-            @for (r of visibleReservations(); track r.id) {
+            @for (r of reservations(); track r.id) {
                 <app-reservation-card
                     [reservation]="r"
                     (statusChange)="onStatusChange(r.id, $event)"
                 ></app-reservation-card>
             } @empty {
-                @if (reservations().length === 0) {
+                @if (!hayFiltros()) {
                     <p class="list-message">No hay reservas a mostrar</p>
                 } @else {
                     <p class="list-message">No hay reservas que coincidan con los filtros seleccionados.</p>
                 }
             }
+            <app-paginator [page]="resultado.value()" (pageChange)="page.set($event)"></app-paginator>
         }
     </section>
 </div>

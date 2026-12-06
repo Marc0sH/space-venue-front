@@ -24,6 +24,7 @@
                 }@empty {
                     <p>No se encontraron nuevas notificaciones</p>
                 }
+                <app-paginator [page]="notificaciones.value()" (pageChange)="page.set($event)"></app-paginator>
             }
             @else if (notificaciones.error()){
                 <p class="fail">Error al cargar las notificaciones</p>

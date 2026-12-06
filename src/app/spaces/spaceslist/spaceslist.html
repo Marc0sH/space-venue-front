@@ -23,7 +23,7 @@
 } @else if (error()) {
     <p class="error">{{ error() }}</p>
 } @else {
-    <!-- SECCIÓN 1: Espacios destacados (rating > 4.5) -->
+    <!-- SECCIÓN 1: Los 10 espacios mejor valorados (con al menos una reseña) -->
     @if (featuredSpaces().length > 0) {
         <section class="spaces-section-destacado">
             <div class="carousel-head">
@@ -55,13 +55,13 @@
         </section>
     }
 
-    <!-- SECCIÓN 2: Espacios disponibles -->
+    <!-- SECCIÓN 2: Los 10 espacios publicados más recientemente -->
     <section class="spaces-section">
         <div class="carousel-head">
             <div>
                 <div class="carousel-eyebrow">
                     <span class="material-symbols-outlined">star</span>
-                    <span>Explorá</span>
+                    <span>Recién publicados</span>
                 </div>
                 <h2>
                     <a routerLink="/espacios/todos" class="carousel-title-link" title="Ver todos los espacios">

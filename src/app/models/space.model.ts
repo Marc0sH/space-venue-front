@@ -1,5 +1,5 @@
 import { inject } from "@angular/core"
-import { Coordinates, Location } from "./location.model"
+import { Coordinates, Location, NearbyFilter } from "./location.model"
 import { ServiceReg, ServiceSpace } from "./service.model"
 import { consumerOwner } from "./user.model"
 import { Comment } from "../spaces/comments/comment"
@@ -39,6 +39,14 @@ export interface SpaceSearch {
     precioMin: number | null,
     precioMax: number | null,
     calificacionMin: number | null
+}
+
+//Consulta completa del listado de espacios: filtros, cercanía, orden y página
+export interface SpaceQuery {
+    busqueda: SpaceSearch,
+    cercania: NearbyFilter | null,
+    orden: string,
+    page: number
 }
 
 export type SpaceDeactivationReason = 'OWNER_DELETED' | 'OWNER_PAUSED' | 'ADMIN' | 'PENDING_APPROVAL';

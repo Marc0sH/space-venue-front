@@ -30,7 +30,7 @@
         }
 
         <div class="spaces-grid">
-            @for (s of spacesOrdenados(); track s.idSpace) {
+            @for (s of lista(); track s.idSpace) {
                 <div class="space-item">
                     <app-spacescard [space]="s"></app-spacescard>
 
@@ -110,5 +110,7 @@
                 <p>No tenés espacios publicados</p>
             }
         </div>
+
+        <app-paginator [page]="resultado()" (pageChange)="page.set($event)"></app-paginator>
     </section>
 }

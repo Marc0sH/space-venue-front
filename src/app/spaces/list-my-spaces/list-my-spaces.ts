@@ -6,9 +6,11 @@ import { SpaceFilter } from '../space-filter/space-filter';
 import { mensajeDeError } from '../../common/http-error';
 import { RouterLink } from '@angular/router';
 import { MercadoPago } from '../../mercadopago/mercadopago';
+import { Paginator } from '../../common/paginator/paginator';
+import { Page } from '../../models/page.model';
 
 @Component({
-  imports: [Spacescard, SpaceFilter, RouterLink],
+  imports: [Spacescard, SpaceFilter, RouterLink, Paginator],
   selector: 'app-list-my-spaces',
   styleUrl: './list-my-spaces.css',
   templateUrl: './list-my-spaces.html',
@@ -27,16 +29,21 @@ export class ListMySpaces {
 
   readonly orden = signal('Sin ordenar');
   readonly etiquetaEstado = etiquetaEstadoEspacio;
-  readonly spacesOrdenados = computed(() =>
-    this.spaceService.spaceListFiltration(this.lista(), this.orden()),
-  );
+  //Página actual y la última respuesta (para el paginador). recarga fuerza a pedir de nuevo la misma página
+  readonly page = signal(0);
+  readonly resultado = signal<Page<Space> | undefined>(undefined);
+  private readonly recarga = signal(0);
 
   constructor() {
     effect(() => {
-      this.spaceService.getSpacesByOwnerLogged().subscribe({
+      const page = this.page();
+      const orden = this.orden();
+      this.recarga();
+      this.spaceService.getSpacesByOwnerLogged(page, orden).subscribe({
         next: data => {
           this.cargando.set(false);
-          this.lista.set(data);
+          this.resultado.set(data);
+          this.lista.set(data.content);
         },
         error: (err) => {
           this.cargando.set(false);
@@ -61,6 +68,7 @@ export class ListMySpaces {
 
   cambiarOrden(orden : string){
     this.orden.set(orden)
+    this.page.set(0)
   }
 
   pedirConfirmacionDeEliminacion(id: number) {
@@ -83,8 +91,10 @@ export class ListMySpaces {
     this.errorBaja.set(null);
     this.spaceService.deleteOwnedSpace(id).subscribe({
       next: () => {
-        //El back ya no devuelve los espacios eliminados por el dueño, así que lo sacamos de la lista
-        this.lista.update(lista => lista.filter(s => s.idSpace !== id));
+        //El back ya no devuelve los espacios eliminados por el dueño: se vuelve a pedir la página para completarla.
+        //Si era el último de una página que no es la primera, se vuelve a la anterior
+        if (this.lista().length === 1 && this.page() > 0) this.page.update(p => p - 1);
+        else this.recarga.update(n => n + 1);
         this.confirmandoEliminacion.set(null);
         this.eliminando.set(null);
       },

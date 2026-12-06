@@ -24,10 +24,13 @@
         </div>
     </div>
 
-    <div class="filter-field">
-        <label class="filter-label" for="comment-username">Nombre de usuario</label>
-        <input #usernameInput id="comment-username" class="filter-control filter-input" type="search" placeholder="Buscar usuario" (input)="onUsernameChange(usernameInput.value)">
-    </div>
+   
+    @if (!isAdminFilter()) {
+        <div class="filter-field">
+            <label class="filter-label" for="comment-username">Nombre de usuario</label>
+            <input #usernameInput id="comment-username" class="filter-control filter-input" type="search" placeholder="Buscar usuario" (input)="onUsernameChange(usernameInput.value)">
+        </div>
+    }
 
     @if (sessionService.isAdmin() && isAdminFilter()) {
         <div class="filter-field">

@@ -4,11 +4,16 @@
         <p class="list-message" role="status">Cargando comentarios...</p>
     } @else if (comments.error()) {
         <p class="list-message error" role="alert">Error al cargar los comentarios.</p>
-    } @if(comments.hasValue()) {
-        @for (c of commentsListFiltered(); track c.idComment) {
+    } @else if (comments.hasValue()) {
+        @for (c of lista(); track c.idComment) {
             <app-comment-view-card [comment]="c" [showSpace]="true" (deleted)="onCommentChanged()"></app-comment-view-card>
         } @empty {
-            <p class="list-message">No hay comentarios realizados.</p>
+            @if (hayFiltros()) {
+                <p class="list-message">No hay comentarios que coincidan con los filtros.</p>
+            } @else {
+                <p class="list-message">No hay comentarios realizados.</p>
+            }
         }
+        <app-paginator [page]="comments.value()" (pageChange)="page.set($event)"></app-paginator>
     }
 </section>

@@ -1,28 +1,27 @@
 <section class="admin-section">
     <h2>Administrar espacios</h2>
 
+    <!-- Los filtros quedan fuera del @if: cada cambio vuelve a pedir la página y no deben perder el foco mientras carga -->
+    <div class="filtros">
+        <input type="search" placeholder="Buscar por nombre o dueño"
+            [value]="busqueda()" (input)="cambiarBusqueda($any($event.target).value)">
+        <select [value]="estado()" (change)="cambiarFiltroEstado($any($event.target).value)">
+            <option value="Todos">Todos</option>
+            <option value="Activos">Activos</option>
+            <option value="Inactivos">Inactivos (cualquier motivo)</option>
+            <option value="PENDING_APPROVAL">Pendientes de aprobación</option>
+            <option value="ADMIN">Desactivados por el admin</option>
+            <option value="OWNER_PAUSED">Pausados por el dueño</option>
+            <option value="OWNER_DELETED">Eliminados por el dueño</option>
+        </select>
+    </div>
+
     @if (espacios.isLoading()) {
         <p>Cargando espacios...</p>
     } @else if (espacios.error()) {
         <p class="error">No se pudieron cargar los espacios</p>
     } @else {
-        <p class="resumen">
-            {{ espacios.value()?.length }} espacios en total · {{ cantidadInactivos() }} inactivos
-        </p>
-
-        <div class="filtros">
-            <input type="search" placeholder="Buscar por nombre o dueño"
-                [value]="busqueda()" (input)="busqueda.set($any($event.target).value)">
-            <select [value]="estado()" (change)="estado.set($any($event.target).value)">
-                <option value="Todos">Todos</option>
-                <option value="Activos">Activos</option>
-                <option value="Inactivos">Inactivos (cualquier motivo)</option>
-                <option value="PENDING_APPROVAL">Pendientes de aprobación</option>
-                <option value="ADMIN">Desactivados por el admin</option>
-                <option value="OWNER_PAUSED">Pausados por el dueño</option>
-                <option value="OWNER_DELETED">Eliminados por el dueño</option>
-            </select>
-        </div>
+        <p class="resumen">{{ espacios.value()?.page?.totalElements ?? 0 }} resultados</p>
 
         @if (error()) {
             <p class="error">{{ error() }}</p>
@@ -42,7 +41,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @for (s of espaciosFiltrados(); track s.idSpace) {
+                    @for (s of lista(); track s.idSpace) {
                         <tr [class.inactivo]="!s.isActive">
                             <td>{{ s.idSpace }}</td>
                             <td><a [routerLink]="['/espacios', s.idSpace]">{{ s.nameSpace }}</a></td>
@@ -72,5 +71,7 @@
                 </tbody>
             </table>
         </div>
+
+        <app-paginator [page]="espacios.value()" (pageChange)="page.set($event)"></app-paginator>
     }
 </section>
