@@ -5,5 +5,8 @@ import { Session } from '../auth/session/session';
 export const logInGuard: CanActivateFn = (route, state) => {
   const session = inject(Session);
   const router = inject(Router);
-  return session.isLoggedIn() ? true : router.createUrlTree(['/login']); //Siempre que no este logeado lo mandamos al login
+  // Guardamos la URL completa para retomarla después de que el usuario inicie sesión.
+  return session.isLoggedIn()
+    ? true
+    : router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };

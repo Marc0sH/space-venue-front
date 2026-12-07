@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { Session } from '../session/session';
@@ -8,15 +8,21 @@ import { Login } from './login';
 describe('Login', () => {
   let component: Login;
   let fixture: ComponentFixture<Login>;
+  let queryParamMap: ReturnType<typeof convertToParamMap>;
   const session = {
     loginUser: vi.fn().mockReturnValue(of({})),
     resendVerification: vi.fn().mockReturnValue(of({ mensaje: 'Solicitud procesada' })),
   };
 
   beforeEach(async () => {
+    queryParamMap = convertToParamMap({});
     await TestBed.configureTestingModule({
       imports: [Login],
-      providers: [provideRouter([]), { provide: Session, useValue: session }],
+      providers: [
+        provideRouter([]),
+        { provide: Session, useValue: session },
+        { provide: ActivatedRoute, useValue: { snapshot: { get queryParamMap() { return queryParamMap; } } } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Login);
@@ -30,6 +36,25 @@ describe('Login', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('navigates to returnUrl after a successful login', () => {
+    queryParamMap = convertToParamMap({ returnUrl: '/reservas/42?estado=pendiente#detalle' });
+    const navigateSpy = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    component.model.set({ username: 'ada', password: 'secure-password' });
+
+    component.onSubmit({ preventDefault: vi.fn() } as unknown as Event);
+
+    expect(navigateSpy).toHaveBeenCalledWith('/reservas/42?estado=pendiente#detalle');
+  });
+
+  it('navigates to /espacios after a successful login without returnUrl', () => {
+    const navigateSpy = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    component.model.set({ username: 'ada', password: 'secure-password' });
+
+    component.onSubmit({ preventDefault: vi.fn() } as unknown as Event);
+
+    expect(navigateSpy).toHaveBeenCalledWith('/espacios');
   });
 
   it('shows the invalid-credentials message for INVALID_CREDENTIALS', () => {
