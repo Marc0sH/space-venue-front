@@ -17,7 +17,7 @@ export class AllSpaces {
   private readonly spaceService = inject(Spaceservice)
   readonly cercania = signal<NearbyFilter | null>(null);
   readonly orden = signal('Sin ordenar');
-  readonly busqueda = signal<SpaceSearch>({ nombre: '', precioMin: null, precioMax: null, calificacionMin: null });
+  readonly busqueda = signal<SpaceSearch>({ nombre: '', precioMin: null, precioMax: null, calificacionMin: null, capacity: null });
   readonly page = signal(0);
 
   private readonly consulta = computed<SpaceQuery>(() => ({
@@ -31,7 +31,8 @@ export class AllSpaces {
 
   readonly hayBusqueda = computed(() => {
     const b = this.busqueda();
-    return b.nombre.trim() !== '' || b.precioMin !== null || b.precioMax !== null || b.calificacionMin !== null;
+    return b.nombre.trim() !== '' || b.precioMin !== null || b.precioMax !== null
+      || b.calificacionMin !== null || b.capacity !== null;
   });
 
   readonly loading = this.resultado.isLoading;

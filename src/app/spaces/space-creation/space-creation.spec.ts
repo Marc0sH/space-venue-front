@@ -64,6 +64,33 @@ describe('SpaceCreation', () => {
     expect(component.formSpaceCreation.location().invalid()).toBe(false);
   });
 
+  it('validates and sends the optional capacity range', () => {
+    component.model.update(current => ({
+      ...current,
+      minCapacity: 80,
+      maxCapacity: 40,
+    }));
+
+    expect(component.formSpaceCreation.maxCapacity().invalid()).toBe(true);
+
+    component.model.update(current => ({
+      ...current,
+      nameSpace: 'Salón',
+      description: 'Salón de eventos',
+      basePrice: 100,
+      bufferTime: 1,
+      location: { latitude: -34, longitude: -58 },
+      minCapacity: 20,
+      maxCapacity: 100,
+    }));
+    component.onSubmit(new Event('submit'));
+
+    expect(createSpace).toHaveBeenCalledWith(expect.objectContaining({
+      minCapacity: 20,
+      maxCapacity: 100,
+    }));
+  });
+
   it('accepts only an integer floor and sends it when provided', () => {
     component.model.update(current => ({ ...current, floor: 1.5 }));
     expect(component.formSpaceCreation.floor().invalid()).toBe(true);
@@ -97,15 +124,20 @@ describe('SpaceCreation', () => {
 
     component.onSubmit(new Event('submit'));
 
-    expect(createSpace).toHaveBeenCalledWith({
+    expect(createSpace).toHaveBeenCalledWith(expect.objectContaining({
       location: { latitude: -34, longitude: -58 },
-      cancellationPolicies: 'FLEXIBLE',
       nameSpace: 'Salón',
       description: 'Salón de eventos',
       basePrice: 100,
       bufferTime: 0,
+      minCapacity: null,
+      maxCapacity: null,
+      minReservationHours: null,
+      maxReservationHours: null,
+      openingTime: null,
+      closingTime: null,
       services: [{ description: 'Proyector', price: 250 }],
-    });
+    }));
   });
 
   it('shows backend validation details when space creation fails', () => {

@@ -34,6 +34,23 @@
             </div>
 
             <div class="reglas-reserva">
+                <span class="titulo-campo">Capacidad informativa (opcional)</span>
+                <p class="ayuda-campo">No cambia el precio ni garantiza o controla el aforo real; tampoco impide solicitudes o reservas.</p>
+                <div class="par-campos">
+                    <div class="campo">
+                        <label for="minCapacity">Mínimo de personas</label>
+                        <input id="minCapacity" type="number" step="1" placeholder="Sin mínimo" [formField]="formEdit.minCapacity">
+                        <app-form-error-message [campo]="formEdit.minCapacity()"></app-form-error-message>
+                    </div>
+                    <div class="campo">
+                        <label for="maxCapacity">Aforo máximo</label>
+                        <input id="maxCapacity" type="number" step="1" placeholder="Sin máximo" [formField]="formEdit.maxCapacity">
+                        <app-form-error-message [campo]="formEdit.maxCapacity()"></app-form-error-message>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reglas-reserva">
                 <span class="titulo-campo">Reglas de reserva (opcional)</span>
                 <p class="ayuda-campo">Dejá los campos vacíos si no querés limitar la duración o el horario de las reservas.</p>
 

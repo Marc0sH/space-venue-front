@@ -1,10 +1,11 @@
 import { HttpClient, httpResource } from '@angular/common/http';
-import { inject, Service, Signal } from '@angular/core';
+import { inject, Service, Signal, signal } from '@angular/core';
 import { switchMap } from 'rxjs';
 import { environment } from '../../environments/enviroment';
 import { NewSpace, Space, SpaceQuery, SpaceUpdate } from '../models/space.model';
 import { Page } from '../models/page.model';
 import { ImageUploadUrl, SpaceImage } from '../models/space-image.model';
+import { NearbyFilter } from '../models/location.model';
 
 @Service()
 export class Spaceservice {
@@ -26,6 +27,29 @@ export class Spaceservice {
     }
 
     // Llamadas HTTP
+    //Búsqueda sin paginación: permite combinar cercanía, nombre y capacidad
+    getSpaces(
+      cercania: Signal<NearbyFilter | null> = signal(null),
+      capacity: Signal<number | null> = signal(null),
+      nameSpace: Signal<string> = signal(''),
+    ) {
+      return httpResource<Space[]>(() => {
+        const filtro = cercania();
+        const cantidad = capacity();
+        const nombre = nameSpace().trim();
+        if (!filtro && cantidad === null) return { url: `${environment.apiUrl}/spaces` };
+        return {
+          url: `${environment.apiUrl}/spaces/byfields`,
+          method: 'POST',
+          body: {
+            ...(filtro ? { lat: filtro.latitude, lng: filtro.longitude, radious: filtro.radiusKm } : {}),
+            ...(nombre ? { nameSpace: nombre } : {}),
+            ...(cantidad === null ? {} : { capacity: cantidad }),
+          }
+        };
+      });
+    }
+
     //Primeros espacios disponibles en el orden pedido (carruseles de la página principal)
     getFirstSpaces(sort: string[], size: number) {
       return httpResource<Page<Space>>(() => ({ url: `${environment.apiUrl}/spaces`, params: { sort, size } }));
@@ -45,6 +69,7 @@ export class Spaceservice {
             minPrice: busqueda.precioMin,
             maxPrice: busqueda.precioMax,
             minRating: busqueda.calificacionMin,
+            ...(busqueda.capacity === null ? {} : { capacity: busqueda.capacity }),
             lat: cercania?.latitude ?? null,
             lng: cercania?.longitude ?? null,
             radious: cercania?.radiusKm ?? null,

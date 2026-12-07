@@ -11,6 +11,7 @@ import { CommentsList } from '../comments/comments-list/comments-list';
 import { SpaceCalendar } from '../space-calendar/space-calendar';
 import { UnsavedChangesDirective } from '../../common/unsaved-changes.directive';
 import { durationSummary, scheduleSummary } from '../reservation-rules';
+import { capacitySummary } from '../../models/space.model';
 
 @Component({
    imports: [LocationMap, RouterLink, CommentCreation, CommentsList, ReservationCreate, SpaceCalendar, UnsavedChangesDirective],  selector: 'app-spacesdetail',
@@ -27,6 +28,7 @@ export class Spacesdetail {
   protected readonly hasLocation = hasLocation;
   protected readonly durationSummary = durationSummary;
   protected readonly scheduleSummary = scheduleSummary;
+  protected readonly capacitySummary = capacitySummary;
   private readonly session = inject(Session);
   protected readonly isLoggedIn = this.session.isLoggedIn;
   private readonly commentService = inject(Comment)

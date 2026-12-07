@@ -13,6 +13,8 @@ export interface Space{
     nameSpace: string,
     description: string,
     basePrice: number,
+    minCapacity?: number | null,
+    maxCapacity?: number | null,
     publicationDate: Date,
     bufferTime: number,
     //Reglas de reserva opcionales (null = sin restricción). Los horarios son "HH:mm" en hora local
@@ -38,7 +40,16 @@ export interface SpaceSearch {
     nombre: string,
     precioMin: number | null,
     precioMax: number | null,
-    calificacionMin: number | null
+    calificacionMin: number | null,
+    capacity: number | null
+}
+
+export function capacitySummary(space: Pick<Space, 'minCapacity' | 'maxCapacity'>): string | null {
+    const { minCapacity, maxCapacity } = space;
+    if (minCapacity != null && maxCapacity != null) return `${minCapacity}–${maxCapacity} personas`;
+    if (minCapacity != null) return `Mínimo ${minCapacity} personas`;
+    if (maxCapacity != null) return `Aforo máximo ${maxCapacity} personas`;
+    return null;
 }
 
 //Consulta completa del listado de espacios: filtros, cercanía, orden y página

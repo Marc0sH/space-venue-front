@@ -29,6 +29,7 @@ export class SpaceFilter {
   precioMax = signal<number | null>(null);
   readonly calificaciones = [1, 2, 3, 4, 5];
   calificacionMin = signal<number | null>(null);
+  capacity = signal<number | null>(null);
   busquedaSalida = output<SpaceSearch>();
 
   seleccionarOrden(event: Event) {
@@ -78,17 +79,23 @@ export class SpaceFilter {
     this.emitirBusqueda();
   }
 
+  cambiarCapacidad(event: Event) {
+    this.capacity.set(this.leerCapacidad(event));
+    this.emitirBusqueda();
+  }
+
   limpiarBusqueda() {
     this.nombre.set('');
     this.precioMin.set(null);
     this.precioMax.set(null);
     this.calificacionMin.set(null);
+    this.capacity.set(null);
     this.emitirBusqueda();
   }
 
   hayBusqueda() {
     return this.nombre().trim() !== '' || this.precioMin() !== null || this.precioMax() !== null
-      || this.calificacionMin() !== null;
+      || this.calificacionMin() !== null || this.capacity() !== null;
   }
 
   private leerPrecio(event: Event): number | null {
@@ -98,12 +105,20 @@ export class SpaceFilter {
     return Number.isFinite(numero) && numero >= 0 ? numero : null;
   }
 
+  private leerCapacidad(event: Event): number | null {
+    const valor = (event.target as HTMLInputElement).value;
+    if (valor === '') return null;
+    const numero = Number(valor);
+    return Number.isFinite(numero) && numero > 0 ? numero : null;
+  }
+
   private emitirBusqueda() {
     this.busquedaSalida.emit({
       nombre: this.nombre(),
       precioMin: this.precioMin(),
       precioMax: this.precioMax(),
       calificacionMin: this.calificacionMin(),
+      capacity: this.capacity(),
     });
   }
 

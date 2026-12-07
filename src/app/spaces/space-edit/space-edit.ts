@@ -17,16 +17,20 @@ import { mensajeDeError } from '../../common/http-error';
 import { hasChangedFrom } from '../../common/unsaved-changes';
 import { UnsavedChangesDirective } from '../../common/unsaved-changes.directive';
 import { ToastService } from '../../common/toast-service';
-import { EMPTY_RESERVATION_RULES_FORM, ReservationRulesForm, reservationRulesErrors, ruleFieldError, rulesFormToPayload, rulesFromSpace } from '../reservation-rules';
+import { capacityErrors, capacityFieldError, EMPTY_RESERVATION_RULES_FORM, ReservationRulesForm, reservationRulesErrors, ruleFieldError, rulesFormToPayload, rulesFromSpace } from '../reservation-rules';
 
 // La ubicación puede quedar vacía si el espacio se creó antes del mapa
-type SpaceEditForm = Omit<SpaceUpdate, 'location' | 'floor' | keyof ReservationRulesForm> & ReservationRulesForm & { location: Coordinates | null; floor: number | null }
+type SpaceEditForm = Omit<SpaceUpdate, 'location' | 'floor' | 'minCapacity' | 'maxCapacity' | keyof ReservationRulesForm>
+  & ReservationRulesForm
+  & { location: Coordinates | null; floor: number | null; minCapacity: number | null; maxCapacity: number | null }
 
 const EMPTY_SPACE_EDIT_FORM: SpaceEditForm = {
   nameSpace: '',
   description: '',
   basePrice: 0,
   bufferTime: 0,
+  minCapacity: null,
+  maxCapacity: null,
   ...EMPTY_RESERVATION_RULES_FORM,
   location: null,
   floor: null,
@@ -71,6 +75,8 @@ export class SpaceEdit {
       description: s.description ?? '',
       basePrice: s.basePrice ?? 0,
       bufferTime: s.bufferTime ?? 0,
+      minCapacity: s.minCapacity ?? null,
+      maxCapacity: s.maxCapacity ?? null,
       ...rulesFromSpace(s),
       location: hasLocation(s?.location) ? { latitude: s.location.latitude, longitude: s.location.longitude } : null,
       floor: s.floor ?? null,
@@ -95,6 +101,9 @@ export class SpaceEdit {
     validate(path.maxReservationHours, () => ruleFieldError(reglas().max));
     validate(path.openingTime, () => ruleFieldError(reglas().opening));
     validate(path.closingTime, () => ruleFieldError(reglas().closing));
+    const capacidad = () => capacityErrors(this.model());
+    validate(path.minCapacity, () => capacityFieldError(capacidad().min));
+    validate(path.maxCapacity, () => capacityFieldError(capacidad().max));
     required(path.location, { message: 'Marcá la ubicación del espacio en el mapa' });
     validate(path.floor, (ctx) => ctx.value() === null || Number.isInteger(ctx.value())
       ? null
