@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { LoginRequest } from '../../models/user.model';
 import { email, form, required, FormField } from '@angular/forms/signals';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormErrorMessage } from '../../common/form-error-message/form-error-message';
 import { Session } from '../session/session';
 import { codigoDeError, mensajeDeError } from '../../common/http-error';
@@ -16,6 +16,7 @@ export class Login {
   private loginServiceProvider = inject(Session);
   error = signal<string>("");
   private router = inject(Router);
+  private route = inject(ActivatedRoute); /// ActivatedRoute para obtener parámetros de la URL, como returnUrl
   loading = signal<boolean>(false);
   resendEmailModel = signal({ email: '' });
   resendForm = form(this.resendEmailModel, (path) => {
@@ -44,7 +45,9 @@ export class Login {
     this.loginServiceProvider.loginUser(this.model()).subscribe({
       next: () => {
         this.error.set("");
-        this.router.navigate(['/espacios']);
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        // Si el login se inició desde una ruta protegida, volvemos allí; si no, mantenemos el destino habitual.
+        this.router.navigateByUrl(returnUrl || '/espacios');
         this.loading.set(false);
       },
       error: (error) => {
