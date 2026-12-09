@@ -1,0 +1,23 @@
+<div
+  class="reservation-modal-backdrop"
+  [hidden]="!open()"
+  [attr.aria-hidden]="!open()"
+  (click)="closeFromBackdrop($event)">
+  <section
+    class="reservation-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="reservation-modal-title"
+    tabindex="-1"
+    (click)="$event.stopPropagation()">
+    <header class="reservation-modal-header">
+      <h2 id="reservation-modal-title">Solicitar reserva</h2>
+      <button type="button" class="modal-close" aria-label="Cerrar ventana" (click)="close()">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <div class="reservation-modal-content">
+      <app-reservation-create [idSpace]="idSpace()" [initialDate]="initialDate()" />
+    </div>
+  </section>
+</div>

@@ -38,6 +38,7 @@ export class ReservationCreate {
   private router = inject(Router)
 
   idSpace = input.required<string>() 
+  readonly initialDate = input<string | null>(null);
   spaceToReserve = this.spaceService.getById(this.idSpace)
 
   model = signal<ReservationFormModel>({
@@ -133,6 +134,12 @@ export class ReservationCreate {
         ...reservation,
         idSpace: space?.idSpace ?? -1
       }));
+    });
+    effect(() => {
+      const date = this.initialDate();
+      if (date) {
+        this.selectDateFromCalendar(date);
+      }
     });
   } 
 

@@ -2,7 +2,7 @@ import { Component, computed, inject, input, signal, HostListener, viewChild } f
 import { Spaceservice } from '../spaceservice';
 import { Router, RouterLink } from '@angular/router';
 import { Session } from '../../auth/session/session';
-import { ReservationCreate } from '../../reservations/reservation-create/reservation-create';
+import { ReservationModalComponent } from '../../reservations/reservation-modal/reservation-modal';
 import { LocationMap } from '../../common/location-map/location-map';
 import { hasLocation } from '../../models/location.model';
 import { Comment } from '../comments/comment';
@@ -14,7 +14,7 @@ import { durationSummary, scheduleSummary } from '../reservation-rules';
 import { capacitySummary } from '../../models/space.model';
 
 @Component({
-   imports: [LocationMap, RouterLink, CommentCreation, CommentsList, ReservationCreate, SpaceCalendar, UnsavedChangesDirective],  selector: 'app-spacesdetail',
+   imports: [LocationMap, RouterLink, CommentCreation, CommentsList, ReservationModalComponent, SpaceCalendar, UnsavedChangesDirective],  selector: 'app-spacesdetail',
   styleUrl: './spacesdetail.css',
   templateUrl: './spacesdetail.html',
 })
@@ -45,16 +45,27 @@ export class Spacesdetail {
   });
 
   private readonly commentsList = viewChild(CommentsList); //viewChild le da acceso a spacesDetail al primer componente de de cierto tipo, aca lo uso para que spacesDetail pueda recargar la lista de cometarios caundo se publica una resenia
-  private readonly reservationCreation = viewChild(ReservationCreate);
+  private readonly reservationModal = viewChild(ReservationModalComponent);
   private readonly commentCreation = viewChild(CommentCreation);
+  protected readonly reservationModalOpen = signal(false);
+  protected readonly reservationInitialDate = signal<string | null>(null);
 
-  // Reenvía la selección del calendario al componente hijo del formulario de reserva.
+  // La fecha elegida en el calendario se usa en el formulario del modal.
   protected onCalendarDateSelected(date: string): void {
-    this.reservationCreation()?.selectDateFromCalendar(date);
+    this.reservationInitialDate.set(date);
+    this.reservationModalOpen.set(true);
+  }
+
+  protected openReservationModal(): void {
+    this.reservationModalOpen.set(true);
+  }
+
+  protected closeReservationModal(): void {
+    this.reservationModalOpen.set(false);
   }
 
   hasUnsavedChanges(): boolean {
-    return (this.reservationCreation()?.hasUnsavedChanges() ?? false)
+    return (this.reservationModal()?.hasUnsavedChanges() ?? false)
       || (this.commentCreation()?.hasUnsavedChanges() ?? false)
       || (this.commentsList()?.hasUnsavedChanges() ?? false);
   }
@@ -110,13 +121,6 @@ export class Spacesdetail {
       return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
     } catch {
       return name;
-    }
-  }
-
-  onReserve(){
-    const idSpace = this.space.value()?.idSpace;
-    if (idSpace !== undefined) {
-      this.router.navigate(['/reserva', idSpace]);
     }
   }
 
