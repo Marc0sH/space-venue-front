@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormField, form, max, maxLength, min, required } from '@angular/forms/signals';
 import { Session } from '../../../auth/session/session';
@@ -10,7 +11,7 @@ import { Reservation } from '../../../reservations/reservation';
 import { ClientRating } from '../client-rating';
 
 @Component({
-  imports: [DatePipe, FormField, FormErrorMessage],
+  imports: [DatePipe, RouterLink, FormField, FormErrorMessage],
   selector: 'app-client-rating-card',
   styleUrl: './client-rating-card.css',
   templateUrl: './client-rating-card.html',
@@ -33,6 +34,10 @@ export class ClientRatingCard {
   readonly canManage = computed(
     () => this.session.session()?.consumerId === this.clientRating().idOfferer,
   );
+  // El admin modera las calificaciones de otros: puede desactivarlas y reactivarlas (no editarlas)
+  readonly canModerate = computed(() => this.session.isAdmin() && !this.canManage());
+  readonly confirmingActivation = signal(false);
+  readonly activating = signal(false);
   readonly editModel = signal<ClienteRatingNew>({ score: 5, privateComment: '' });
   readonly editForm = form(this.editModel, (path) => {
     required(path.score, { message: 'La calificación es obligatoria.' });
@@ -92,7 +97,7 @@ export class ClientRatingCard {
   }
 
   deactivate(): void {
-    if (!this.canManage() || this.deactivating()) return;
+    if (!(this.canManage() || this.canModerate()) || this.deactivating()) return;
 
     this.deactivating.set(true);
     this.actionError.set('');
@@ -106,6 +111,25 @@ export class ClientRatingCard {
       error: (error: unknown) => {
         this.deactivating.set(false);
         this.actionError.set(mensajeDeError(error, 'No se pudo dar de baja la calificación'));
+      },
+    });
+  }
+
+  activate(): void {
+    if (!this.canModerate() || this.activating()) return;
+
+    this.activating.set(true);
+    this.actionError.set('');
+    this.clientRatingService.activateClientRating(this.clientRating().idClientRating).subscribe({
+      next: () => {
+        this.activating.set(false);
+        this.confirmingActivation.set(false);
+        this.toastService.success('La calificación se reactivó.');
+        this.changed.emit();
+      },
+      error: (error: unknown) => {
+        this.activating.set(false);
+        this.actionError.set(mensajeDeError(error, 'No se pudo reactivar la calificación'));
       },
     });
   }

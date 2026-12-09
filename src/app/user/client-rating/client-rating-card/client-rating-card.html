@@ -6,8 +6,18 @@
   } @else if (reservationData.isLoading()) {
     <p class="reservation-message" role="status">Cargando datos de la reserva...</p>
   } @else if (reservationData.hasValue()) {
-    <h3 class="card-title">{{ reservationData.value().title }}</h3>
-    <p class="space-name">Espacio: {{ reservationData.value().space.nameSpace }}</p>
+    <h3 class="card-title">
+      {{ reservationData.value().title }}
+      @if (!clientRating().isActive) {
+        <span class="status-badge">Dada de baja</span>
+      }
+    </h3>
+    <p class="space-name">
+      Espacio:
+      <a class="space-link" [routerLink]="['/espacios', reservationData.value().space.idSpace]">{{
+        reservationData.value().space.nameSpace
+      }}</a>
+    </p>
     <p class="reservation-date">
       Fecha de la reserva: {{ reservationData.value().fromDate | date: 'dd/MM/yyyy' }}
     </p>
@@ -93,6 +103,71 @@
             Dar de baja
           </button>
         </div>
+      }
+    } @else if (canModerate()) {
+      @if (clientRating().isActive) {
+        @if (confirmingDeactivation()) {
+          <div class="deactivation-confirmation">
+            <p>¿Querés desactivar esta calificación? El oferente que la hizo dejará de verla.</p>
+            <div class="card-actions">
+              <button
+                type="button"
+                class="danger-button"
+                [disabled]="deactivating()"
+                (click)="deactivate()"
+              >
+                {{ deactivating() ? 'Desactivando...' : 'Sí, desactivar' }}
+              </button>
+              <button
+                type="button"
+                class="secondary-button"
+                [disabled]="deactivating()"
+                (click)="confirmingDeactivation.set(false)"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="card-actions">
+            <button
+              type="button"
+              class="delete-button"
+              (click)="confirmingDeactivation.set(true); actionError.set('')"
+            >
+              Desactivar
+            </button>
+          </div>
+        }
+      } @else {
+        @if (confirmingActivation()) {
+          <div class="deactivation-confirmation">
+            <p>¿Querés reactivar esta calificación? El oferente que la hizo volverá a verla.</p>
+            <div class="card-actions">
+              <button type="button" [disabled]="activating()" (click)="activate()">
+                {{ activating() ? 'Reactivando...' : 'Sí, reactivar' }}
+              </button>
+              <button
+                type="button"
+                class="secondary-button"
+                [disabled]="activating()"
+                (click)="confirmingActivation.set(false)"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
+        } @else {
+          <div class="card-actions">
+            <button
+              type="button"
+              class="activate-button"
+              (click)="confirmingActivation.set(true); actionError.set('')"
+            >
+              Activar
+            </button>
+          </div>
+        }
       }
     }
   }

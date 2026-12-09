@@ -129,3 +129,58 @@
 .reservation-message.error {
   color: var(--theme-text);
 }
+
+.space-link {
+  color: var(--theme-accent);
+  font-weight: 600;
+}
+
+.status-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--theme-border);
+  border-radius: 9999px;
+  background-color: var(--theme-surface-raised);
+  color: var(--theme-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+/* Desactivar (rojo) y Activar (verde) del admin: mismos colores que en las tarjetas de comentarios */
+.card-actions .delete-button,
+.card-actions .activate-button {
+  background-color: transparent;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.card-actions .delete-button {
+  border-color: #f87171;
+  color: #ef4444;
+}
+
+.card-actions .delete-button:hover {
+  border-color: #ef4444;
+  background-color: rgb(239 68 68 / 12%);
+}
+
+.card-actions .delete-button:focus-visible {
+  outline: 2px solid #ef4444;
+  outline-offset: 2px;
+}
+
+.card-actions .activate-button {
+  border-color: #90f787;
+  color: #67f55a;
+}
+
+.card-actions .activate-button:hover {
+  border-color: #90f787;
+  background-color: rgba(88, 239, 68, 0.12);
+}
+
+.card-actions .activate-button:focus-visible {
+  outline: 2px solid #90f787;
+  outline-offset: 2px;
+}

@@ -5,12 +5,13 @@ import { RouterLink } from '@angular/router';
 import { etiquetaEstadoCuenta, etiquetaRol } from '../../models/user.model';
 import { mensajeDeError } from '../../common/http-error';
 import { UserCommentsList } from '../user-comments-list/user-comments-list';
+import { ClientRatingList } from '../client-rating/client-rating-list/client-rating-list';
 import { Notificationservice } from '../user-notifications/notificationservice';
 import { MercadoPago } from '../../mercadopago/mercadopago';
 import { DatePipe } from '@angular/common';
 
 @Component({
-  imports: [RouterLink, UserCommentsList, DatePipe],
+  imports: [RouterLink, UserCommentsList, ClientRatingList, DatePipe],
   selector: 'app-user-profile',
   styleUrl: './user-profile.css',
   templateUrl: './user-profile.html',
