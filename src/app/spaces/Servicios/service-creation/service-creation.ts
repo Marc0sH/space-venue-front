@@ -1,6 +1,6 @@
 import { Component, output, signal } from '@angular/core';
 import { ServiceReg } from '../../../models/service.model';
-import { form, FormField, required, validate } from '@angular/forms/signals';
+import { form, FormField, min, required, validate } from '@angular/forms/signals';
 import { FormErrorMessage } from '../../../common/form-error-message/form-error-message';
 
 // Datos del formulario. "accumulable" + "maxQuantity" se convierten en el maxQuantity que recibe el back
@@ -24,6 +24,7 @@ export class ServiceCreation {
   serviceForm = form(this.serviceModel, (path) => {
     required(path.description, {message: 'La descripción es obligatoria'})
     required(path.price, {message: 'El precio es obligatorio'})
+    min(path.price, 0, {message: 'El precio no puede ser negativo'})
     validate(path.maxQuantity, (ctx) => {
       if (!this.serviceModel().accumulable) return null;
       const value = Number(ctx.value());
