@@ -1,6 +1,6 @@
 import { Component, output, signal } from '@angular/core';
 import { ServiceReg } from '../../../models/service.model';
-import { form, FormField, min, required, validate } from '@angular/forms/signals';
+import { form, FormField, maxLength, min, required, validate } from '@angular/forms/signals';
 import { FormErrorMessage } from '../../../common/form-error-message/form-error-message';
 
 // Datos del formulario. "accumulable" + "maxQuantity" se convierten en el maxQuantity que recibe el back
@@ -23,6 +23,8 @@ export class ServiceCreation {
   serviceModel = signal<ServiceDraft>({ ...EMPTY_DRAFT })
   serviceForm = form(this.serviceModel, (path) => {
     required(path.description, {message: 'La descripción es obligatoria'})
+    // La columna description de space_service_items es varchar(255).
+    maxLength(path.description, 255, {message: 'La descripción no puede superar los 255 caracteres'})
     required(path.price, {message: 'El precio es obligatorio'})
     min(path.price, 0, {message: 'El precio no puede ser negativo'})
     validate(path.maxQuantity, (ctx) => {
