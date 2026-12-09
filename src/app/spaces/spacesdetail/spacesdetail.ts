@@ -50,7 +50,7 @@ export class Spacesdetail {
   protected readonly reservationModalOpen = signal(false);
   protected readonly reservationInitialDate = signal<string | null>(null);
 
-  // La fecha elegida en el calendario se usa en el formulario del modal.
+  // El calendario y el CTA lateral abren el mismo modal; el calendario además aporta la fecha inicial.
   protected onCalendarDateSelected(date: string): void {
     this.reservationInitialDate.set(date);
     this.reservationModalOpen.set(true);

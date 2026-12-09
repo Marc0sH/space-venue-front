@@ -15,6 +15,7 @@ export class ReservationModalComponent {
 
   private readonly reservationCreate = viewChild(ReservationCreate);
 
+  // La ficha delega aquí el estado del formulario para que el guard también lo tenga en cuenta.
   hasUnsavedChanges(): boolean {
     return this.reservationCreate()?.hasUnsavedChanges() ?? false;
   }
@@ -24,6 +25,7 @@ export class ReservationModalComponent {
   }
 
   protected closeFromBackdrop(event: MouseEvent): void {
+    // Ignora clics dentro del diálogo; solo el fondo exterior debe cerrarlo.
     if (event.target === event.currentTarget) {
       this.close();
     }
@@ -31,6 +33,7 @@ export class ReservationModalComponent {
 
   @HostListener('document:keydown', ['$event'])
   protected onKeydown(event: KeyboardEvent): void {
+    // Permite cerrar con Escape, pero solo mientras el modal está visible.
     if (this.open() && event.key === 'Escape') {
       event.preventDefault();
       this.close();

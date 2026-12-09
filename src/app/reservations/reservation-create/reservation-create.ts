@@ -138,6 +138,7 @@ export class ReservationCreate {
     effect(() => {
       const date = this.initialDate();
       if (date) {
+        // Reutiliza el mismo camino del calendario y conserva hora y duración actuales.
         this.selectDateFromCalendar(date);
       }
     });
