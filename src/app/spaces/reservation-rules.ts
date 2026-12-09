@@ -130,11 +130,17 @@ export function capacityErrors(form: CapacityForm): CapacityErrors {
   const min = form.minCapacity;
   const max = form.maxCapacity;
 
-  if (min !== null && (!Number.isFinite(min) || min <= 0)) {
-    errors.min = 'El mínimo de personas debe ser mayor a 0';
+  if (min !== null) {
+    if (!Number.isInteger(min)) {
+      errors.min = 'El mínimo de personas debe ser un número entero';
+    } else if (min <= 0) {
+      errors.min = 'El mínimo de personas debe ser mayor a 0';
+    }
   }
   if (max !== null) {
-    if (!Number.isFinite(max) || max <= 0) {
+    if (!Number.isInteger(max)) {
+      errors.max = 'El aforo máximo debe ser un número entero';
+    } else if (max <= 0) {
       errors.max = 'El aforo máximo debe ser mayor a 0';
     } else if (min !== null && errors.min === null && max < min) {
       errors.max = 'El mínimo de personas no puede superar el aforo máximo';
