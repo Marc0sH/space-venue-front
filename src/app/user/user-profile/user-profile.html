@@ -178,5 +178,9 @@
       <h2>Comentarios realizados</h2>
       <app-user-comments-list [idUser]="idUser"></app-user-comments-list>
     </section>
+    <section class="card-comments">
+      <h2>Calificaciones recibidas como cliente</h2>
+      <app-client-rating-list [idClient]="+idUser"></app-client-rating-list>
+    </section>
   }
 }

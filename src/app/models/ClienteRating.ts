@@ -12,7 +12,15 @@ export interface ClienteRating {
     score: number,
     privateComment: string | null,
     createdAt: string,
-    updatedAt: string
+    updatedAt: string,
+    // false = dada de baja. Solo el admin recibe calificaciones inactivas
+    isActive: boolean
+}
+
+// Promedio y cantidad de calificaciones activas del cliente (no dependen de filtros ni de la página)
+export interface ClienteRatingSummary {
+    average: number | null,
+    total: number
 }
 
 // Alta: el cliente y el oferente salen de la reserva y de la sesión, así que no se envían.

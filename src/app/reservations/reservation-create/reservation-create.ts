@@ -163,8 +163,14 @@ export class ReservationCreate {
       : {kind: 'fecha invalida', message: 'La fecha de inicio choca con el tiempo en que el dueño necesita preparar el espacio'}
     })
 
-    validate(path.fromDate, (ctx) => 
-      ctx.value() && new Date(ctx.value()) >= new Date() 
+    const anticipacionMinimaMs = (2 * 60 + 15) * 60 * 1000; //Anticipacion minima en ms igual a 2 horas y 15 minutos
+    validate(path.fromDate, (ctx) =>
+      !ctx.value() || new Date(ctx.value()).getTime() - Date.now() >= anticipacionMinimaMs
+    ? null
+    : {kind: 'fecha invalida', message: 'La reserva tiene que empezar al menos 2 h 15 min después de ahora, para que el dueño pueda aceptarla y haya tiempo de pagarla'})
+
+    validate(path.fromDate, (ctx) =>
+      ctx.value() && new Date(ctx.value()) >= new Date()
     ? null 
     : {kind: 'fecha invalida', message: 'La fecha de inicio debe ser igual o posterior a la fecha actual'})
 
