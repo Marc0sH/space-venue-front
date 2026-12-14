@@ -6,7 +6,7 @@ Cliente web de Space&Venue, una aplicación para descubrir espacios, consultar s
 
 - **Nombre**: Space&Venue (Cliente Web Frontend).
 - **Tipo de sistema**: Single Page Application (SPA) responsive desarrollada con Angular.
-- **Carácter del proyecto**: Proyecto Académico Integrador de las asignaturas **Programación IV** y **Gestión de Desarrollo de Software** de la **Universidad Tecnológica Nacional (UTN FRMDP)**, cursada 2026.
+- **Carácter del proyecto**: Proyecto Académico Integrador para la carrera **Tecnicatura Universitaria en Programación** de la **Universidad Tecnológica Nacional (UTN FRMDP)**, cursada 2026.
 - **Descripción**: Interfaz gráfica para explorar espacios y sus ubicaciones, solicitar reservas de corta duración, administrar espacios propios, consultar reservas y moderar contenido y usuarios según el rol.
 - **Problema que soluciona**: Ofrece una experiencia centralizada para encontrar espacios ociosos con criterios geográficos y gestionar visualmente publicaciones, agendas y reservas.
 - **Visión y objetivos**: Brindar una experiencia de usuario clara y fluida, adaptable a pantallas móviles y con navegación protegida según la sesión. La carga dinámica en menos de 2 segundos es un objetivo de experiencia, no un SLA medido o garantizado por este repositorio.
@@ -175,7 +175,7 @@ npm start
 
 La aplicación queda disponible en `http://localhost:4200`. El script `npm start` ejecuta `ng serve`; también se puede iniciar directamente con `npx ng serve`.
 
-Antes de ejecutar o publicar, revisar `src/environments/enviroment.ts` (el nombre del archivo está escrito así en el repositorio). Actualmente declara `apiUrl: 'http://localhost:8080/api'` y `mediaUrl: 'https://d3l047wlzqnbc6.cloudfront.net'`. Para usar la API local, el backend debe estar activo en ese host/puerto. Para publicar, cambiar `apiUrl` al endpoint público disponible y mantener `mediaUrl` alineado con el servidor de imágenes. No se debe hardcodear ninguna de estas URLs en componentes o servicios.
+Antes de ejecutar o publicar, revisar `src/environments/enviroment.ts` (el nombre del archivo está escrito así en el repositorio). Actualmente declara `apiUrl: 'https://d3l047wlzqnbc6.cloudfront.net/api'` y `mediaUrl: 'https://d3l047wlzqnbc6.cloudfront.net'`. Para usar la API local, el backend debe estar activo en ese host/puerto. Para publicar, cambiar `apiUrl` al endpoint público disponible y mantener `mediaUrl` alineado con el servidor de imágenes. No se debe hardcodear ninguna de estas URLs en componentes o servicios.
 
 Comandos útiles:
 
