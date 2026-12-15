@@ -17,14 +17,11 @@ export class Spaceslist {
   private readonly notificationService = inject(Notificationservice);
   protected readonly sessionService = inject(Session);
 
-  // Cada carrusel pide solo sus 10 espacios: los mejor valorados y los publicados más recientemente
-  private readonly topResource = this.spaceService.getFirstSpaces(['rating,desc', 'commentCount,desc', 'idSpace,desc'], 10);
+  // Destacados los resuelve el back; el carrusel de recientes sigue pidiendo sus 10 espacios
+  private readonly topResource = this.spaceService.getFeaturedSpaces();
   private readonly recentResource = this.spaceService.getFirstSpaces(['publicationDate,desc', 'idSpace,desc'], 10);
 
-  // Los que todavía no tienen reseñas no cuentan como "mejor valorados"
-  readonly featuredSpaces = computed(() =>
-    (this.topResource.value()?.content ?? []).filter((s) => s.commentCount > 0)
-  );
+  readonly featuredSpaces = computed(() => this.topResource.value()?.content ?? []);
   readonly spaces = computed(() => this.recentResource.value()?.content ?? []);
 
   readonly loading = computed(() => this.topResource.isLoading() || this.recentResource.isLoading());
