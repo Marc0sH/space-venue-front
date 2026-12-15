@@ -38,7 +38,7 @@
     display: block;
     margin-bottom: 0.25rem;
     font-size: 13px;
-    color: #3f484c;
+    color: var(--theme-muted);
 }
 
 .buscador-input {
@@ -60,7 +60,7 @@
     right: 0.75rem;
     bottom: 0.6rem;
     font-size: 12px;
-    color: #3f484c;
+    color: var(--theme-muted);
 }
 
 .sugerencias {
@@ -71,8 +71,9 @@
     margin: 0.25rem 0 0;
     padding: 0.25rem 0;
     list-style: none;
-    background: #fff;
-    border: 1px solid #c0c8cc;
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    border: 1px solid var(--theme-border-control);
     border-radius: 0.5rem;
     box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
     max-height: 18rem;
@@ -88,12 +89,12 @@
 }
 
 .sugerencias li.activa {
-    background-color: #edf4ff;
+    background-color: var(--theme-surface-hover);
 }
 
 .sugerencias li.sin-resultados {
     display: block;
-    color: #3f484c;
+    color: var(--theme-muted);
     cursor: default;
 }
 
@@ -103,13 +104,13 @@
 
 .sugerencia-tipo {
     font-size: 12px;
-    color: #00667f;
+    color: var(--theme-accent);
 }
 
 .sugerencia-detalle {
     grid-column: 1 / -1;
     font-size: 13px;
-    color: #3f484c;
+    color: var(--theme-muted);
 }
 
 .mapa {
@@ -129,7 +130,7 @@
     margin: 0.5rem 0 0;
     font-size: 13px;
     line-height: 18px;
-    color: #3f484c;
+    color: var(--theme-muted);
 }
 
 .error {
