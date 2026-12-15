@@ -55,6 +55,11 @@ export class Spaceservice {
       return httpResource<Page<Space>>(() => ({ url: `${environment.apiUrl}/spaces`, params: { sort, size } }));
     }
 
+    //Espacios destacados: el back los filtra y ordena por rating y cantidad de reseñas
+    getFeaturedSpaces() {
+      return httpResource<Page<Space>>(() => ({ url: `${environment.apiUrl}/spaces/featured` }));
+    }
+
     //Listado de /espacios/todos: los filtros van en el body y la página y el orden en la URL.
     //Se vuelve a pedir cada vez que cambia la consulta
     searchSpaces(consulta: Signal<SpaceQuery>) {

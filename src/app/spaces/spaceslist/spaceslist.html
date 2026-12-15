@@ -23,7 +23,7 @@
 } @else if (error()) {
     <p class="error">{{ error() }}</p>
 } @else {
-    <!-- SECCIÓN 1: Los 10 espacios mejor valorados (con al menos una reseña) -->
+    <!-- SECCIÓN 1: Espacios destacados: combinan rating y cantidad de reseñas (los ordena el back) -->
     @if (featuredSpaces().length > 0) {
         <section class="spaces-section-destacado">
             <div class="carousel-head">
