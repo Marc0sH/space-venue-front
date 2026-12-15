@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { CredentialRegister } from '../../models/user.model';
 import { email, form, FormField, minLength, required } from '@angular/forms/signals';
 import { FormErrorMessage } from '../../common/form-error-message/form-error-message';
@@ -24,6 +24,38 @@ const INITIAL_REGISTER_MODEL: CredentialRegister = {
   templateUrl: './register.html',
 })
 export class Register {
+  private destroyRef = inject(DestroyRef)
+  private intervaloId: ReturnType<typeof setInterval> | null = null
+  private readonly TIEMPO_INICIAL = 60
+
+  segundosRestantes = signal(0);
+  botonDeshabilitado = computed(() => this.segundosRestantes() > 0)
+
+  constructor(){
+    this.limpiarIntervalo()
+    this.destroyRef.onDestroy(() => this.limpiarIntervalo())
+  }
+
+  iniciarTimer(){
+    this.limpiarIntervalo()
+    this.segundosRestantes.set(this.TIEMPO_INICIAL)
+
+    this.intervaloId = setInterval(() => {
+      if (this.segundosRestantes() > 0) {
+        this.segundosRestantes.update((valor) => valor - 1);
+      } else {
+        this.limpiarIntervalo();
+      }
+    }, 1000)
+  }
+
+  private limpiarIntervalo(){
+    if(this.intervaloId){
+      clearInterval(this.intervaloId)
+      this.intervaloId = null
+    }
+  }
+
   model = signal<CredentialRegister>({ ...INITIAL_REGISTER_MODEL });
   resendEmailModel = signal({ email: '' });
   formRegister = form(this.model, (path) => {
@@ -89,6 +121,7 @@ export class Register {
       next: () => {
         this.resendSuccess.set('Si hay una cuenta pendiente asociada a ese correo, recibirás un enlace para verificarla.');
         this.resendLoading.set(false);
+        this.iniciarTimer()
       },
       error: (error) => {
         this.resendError.set(mensajeDeError(error, 'No se pudo solicitar el reenvío del correo'));

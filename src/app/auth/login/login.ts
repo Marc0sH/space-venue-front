@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { LoginRequest } from '../../models/user.model';
 import { email, form, required, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -13,6 +13,39 @@ import { codigoDeError, mensajeDeError } from '../../common/http-error';
   templateUrl: './login.html',
 })
 export class Login {
+  private destroyRef = inject(DestroyRef)
+  private intervaloId: ReturnType<typeof setInterval> | null = null
+  private readonly TIEMPO_INICIAL = 60
+
+  segundosRestantes = signal(0);
+  botonDeshabilitado = computed(() => this.segundosRestantes() > 0)
+
+  constructor(){
+    this.limpiarIntervalo()
+    this.destroyRef.onDestroy(() => this.limpiarIntervalo())
+  }
+
+  iniciarTimer(){
+    this.limpiarIntervalo()
+    this.segundosRestantes.set(this.TIEMPO_INICIAL)
+
+    this.intervaloId = setInterval(() => {
+      if (this.segundosRestantes() > 0) {
+        this.segundosRestantes.update((valor) => valor - 1);
+      } else {
+        this.limpiarIntervalo();
+      }
+    }, 1000)
+  }
+
+  private limpiarIntervalo(){
+    if(this.intervaloId){
+      clearInterval(this.intervaloId)
+      this.intervaloId = null
+    }
+  }
+
+
   private loginServiceProvider = inject(Session);
   error = signal<string>("");
   private router = inject(Router);
@@ -81,6 +114,7 @@ export class Login {
       next: (response) => {
         this.resendSuccess.set(response.mensaje || 'Si hay una cuenta pendiente asociada a ese correo, recibirás un enlace para verificarla.');
         this.resendLoading.set(false);
+        this.iniciarTimer()
       },
       error: (error) => {
         this.resendError.set(mensajeDeError(error, 'No se pudo solicitar el reenvío del correo'));

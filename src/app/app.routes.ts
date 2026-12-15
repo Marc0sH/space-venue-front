@@ -26,12 +26,13 @@ import { formularioGuard } from './guard/formulario-guard';
 import { CancellationPolicyPage } from './cancellation-policy-page/cancellation-policy-page';
 import { MercadopagoCallback } from './mercadopago/mercadopago-callback/mercadopago-callback';
 import { PaymentResult } from './reservations/payment-result/payment-result';
+import { guestGuard } from './guard/guest-guard';
 
 
 export const routes: Routes = [
     {path: '', redirectTo: 'espacios', pathMatch: 'full'},
-    {path: 'login', component: Login},
-    {path: 'registro', component: Register, canDeactivate: [formularioGuard]},
+    {path: 'login', component: Login, canActivate: [guestGuard]},
+    {path: 'registro', component: Register, canDeactivate: [formularioGuard], canActivate: [guestGuard]},
     {path: 'verificar-email', component: VerifyEmail},
     {path: 'espacios', component: Spaceslist},
     {path: 'espacios/todos', component: AllSpaces},

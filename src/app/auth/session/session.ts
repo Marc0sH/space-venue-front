@@ -4,7 +4,6 @@ import { CredentialRegister, LoginRequest, LoginResponse, Rol, UserProfileData }
 import { HttpClient } from '@angular/common/http';
 import { finalize, tap } from 'rxjs';
 import { Router } from '@angular/router';
-import { Notificationservice } from '../../user/user-notifications/notificationservice';
 import { ToastService } from '../../common/toast-service';
 import type { SessionAuthenticationErrorCode } from '../../common/http-error';
 
