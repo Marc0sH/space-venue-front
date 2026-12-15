@@ -33,8 +33,12 @@
                     <input id="resend-email" type="email" autocomplete="email" [formField]="resendForm.email" />
                 </div>
                 <app-form-error-message [campo]="resendForm.email()"></app-form-error-message>
-                <button type="submit" [disabled]="resendForm().invalid() || resendLoading()">
-                    {{ resendLoading() ? 'Enviando...' : 'Solicitar enlace de verificación' }}
+                <button type="submit" [disabled]="resendForm().invalid() || resendLoading() || botonDeshabilitado()">
+                    @if (botonDeshabilitado()) {
+                        Reintentar en {{ segundosRestantes() }}s
+                    } @else {
+                        {{ resendLoading() ? 'Enviando...' : 'Solicitar enlace de verificación' }}
+                    }
                 </button>
             </form>
             @if (resendError()) {
