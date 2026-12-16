@@ -62,6 +62,11 @@
     <p class="rating-score">
       Calificación: <strong>{{ clientRating().score }} / 5</strong>
     </p>
+    @if (showClientName()) {
+      <p class="rating-offerer"><strong>Cliente:</strong> {{ clientRating().clientName }}</p>
+    } @else {
+      <p class="rating-offerer"><strong>Oferente:</strong> {{ clientRating().offererName }}</p>
+    }
     <p class="rating-comment">
       <strong>Comentario:</strong> {{ clientRating().privateComment || 'Sin comentario.' }}
     </p>

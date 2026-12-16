@@ -23,6 +23,7 @@ export class ClientRatingCard {
   private readonly toastService = inject(ToastService);
 
   readonly clientRating = input.required<ClienteRating>();
+  readonly showClientName = input(false);
   // El listado vuelve a consultar los datos para reflejar cambios en la tarjeta y en el promedio.
   readonly changed = output<void>();
 

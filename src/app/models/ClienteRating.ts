@@ -8,6 +8,7 @@ export interface ClienteRating {
     idClient: number,
     clientName: string,
     idOfferer: number,
+    offererName: string,
 
     score: number,
     privateComment: string | null,

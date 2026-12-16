@@ -6,17 +6,21 @@ import { mensajeDeError } from '../../common/http-error';
 import { etiquetaEstadoReserva } from '../../models/reservation.model';
 import { pesos } from '../../models/cancellation-refund.model';
 import { Observable } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import { ClientRatingForm } from '../../user/client-rating/client-rating-form/client-rating-form';
-import { ClientRatingList } from '../../user/client-rating/client-rating-list/client-rating-list';
+import { ClientRating as ClientRatingService } from '../../user/client-rating/client-rating';
+import { ClientRatingCard } from '../../user/client-rating/client-rating-card/client-rating-card';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
-  imports: [DatePipe, CurrencyPipe, ClientRatingForm, ClientRatingList],
+  imports: [DatePipe, CurrencyPipe, RouterLink, ClientRatingForm, ClientRatingCard],
   selector: 'app-reservation-details',
   styleUrl: './reservation-details.css',
   templateUrl: './reservation-details.html',
 })
 export class ReservationDetails {
   private readonly reservationService = inject(Reservation);
+  private readonly clientRatingService = inject(ClientRatingService);
   private readonly session = inject(Session);
   readonly idReservation = input.required<string>();
   protected readonly etiquetaEstado = etiquetaEstadoReserva;
@@ -49,6 +53,11 @@ export class ReservationDetails {
     return (untilDate - fromDate) / (1000 * 60 * 60);
   });
 
+  protected readonly clientName = computed(() => {
+    const consumer = this.reservation.value()?.consumer;
+    return [consumer?.firstname, consumer?.lastname].filter(Boolean).join(' ');
+  });
+
   protected readonly esDuenio = computed(() => {
     const s = this.reservation.hasValue() ? this.reservation.value().space : undefined;
     const idLogueado = this.session.session()?.consumerId;
@@ -62,17 +71,40 @@ export class ReservationDetails {
     return idLogueado != null && typeof idCliente === 'number' && idCliente === idLogueado;
   });
 
-  // Solo el oferente dueño del espacio puede calificar al cliente de una reserva completada.
+  readonly clientRating = this.clientRatingService.getClientRatingByReservationId(() =>
+    this.esDuenio() && this.reservation.hasValue() ? this.reservation.value().id : undefined,
+  );
+  protected readonly ratingNotFound = computed(() => {
+    const error = this.clientRating.error();
+    return error instanceof HttpErrorResponse && error.status === 404;
+  });
+  protected readonly ratingLookupError = computed(
+    () => !!this.clientRating.error() && !this.ratingNotFound(),
+  );
+  protected readonly hasExistingRating = computed(
+    () => this.clientRating.hasValue() && !!this.clientRating.value(),
+  );
+
+  // Solo el oferente dueño puede calificar después de que la reserva alcance un estado final.
   protected readonly puedeCalificar = computed(() => {
     const reservation = this.reservation.value();
+    if (!reservation || !this.esDuenio() || this.ratingSubmitted()) return false;
+    if (!['CONFIRMED', 'CANCELLED', 'REJECTED', 'COMPLETED'].includes(reservation.status)) {
+      return false;
+    }
+
     return (
-      this.esDuenio() &&
-      !this.ratingSubmitted() &&
-      reservation?.status === 'COMPLETED' &&
       reservation.consumer.idConsumer != null &&
-      reservation.space.consumerOwner?.idConsumer != null
+      reservation.space.consumerOwner?.idConsumer != null &&
+      !this.hasExistingRating() &&
+      (this.clientRating.hasValue() || this.ratingNotFound())
     );
   });
+
+  protected onRatingSaved(): void {
+    this.ratingSubmitted.set(true);
+    this.clientRating.reload();
+  }
 
   //Reserva cancelada estando pagada: tiene guardado el resultado de la política de cancelación
   protected readonly reembolso = computed(() => {

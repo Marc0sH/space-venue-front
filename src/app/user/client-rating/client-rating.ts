@@ -21,12 +21,18 @@ export class ClientRating {
     private baseUrl = environment.apiUrl + "/reservations";
     private http = inject(HttpClient);
 
-    getClientRatingByClientId(idClient: () => number | undefined, filters: Signal<CommentFilterOptions>, page: Signal<number>){
-        // El getter mantiene la URL reactiva: al cambiar el cliente, los filtros o la página se vuelve a pedir el recurso.
+    getRatingsForTarget(
+        idClient: () => number | undefined,
+        idOfferer: () => number | undefined,
+        filters: Signal<CommentFilterOptions>,
+        page: Signal<number>,
+    ) {
         return httpResource<Page<ClienteRating>>(() =>
-            idClient() != null
+            idClient() != null && idOfferer() == null
                 ? { url: `${this.baseUrl}/${idClient()}/ratings`, params: ratingParams(filters(), page()) }
-                : undefined
+                : idOfferer() != null && idClient() == null
+                  ? { url: `${this.baseUrl}/offerer/${idOfferer()}/ratings`, params: ratingParams(filters(), page()) }
+                  : undefined,
         );
     }
 
@@ -36,8 +42,10 @@ export class ClientRating {
         );
     }
 
-    getClientRatingByReservationId(idReservation: number){
-        return httpResource<ClienteRating>(() => `${this.baseUrl}/${idReservation}/client-rating`);
+    getClientRatingByReservationId(idReservation: () => number | undefined) {
+        return httpResource<ClienteRating>(() =>
+            idReservation() != null ? `${this.baseUrl}/${idReservation()}/client-rating` : undefined
+        );
     }
 
     postClientRating(ClientRatingNew: ClienteRatingNew, idReservation: number){         /// podria usar el idReservation de ClientRatingNew, pero lo paso aparte para que quede mas claro

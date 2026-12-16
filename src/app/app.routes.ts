@@ -17,6 +17,7 @@ import { AdminSpaces } from './spaces/admin-spaces/admin-spaces';
 import { adminGuard } from './guard/admin-guard';
 import { publicadorGuard } from './guard/publicador-guard';
 import { AdminUsers } from './user/admin-users/admin-users';
+import { ClientRatingList } from './user/client-rating/client-rating-list/client-rating-list';
 
 import { ReservationList } from './reservations/reservation-list/reservation-list';
 
@@ -44,6 +45,7 @@ export const routes: Routes = [
     {path: 'reservas/recibidas', component: ReservationOwnerList, canActivate: [publicadorGuard]},
     {path: 'reservas/:idReservation', component: ReservationDetails, canActivate: [logInGuard]},
     {path: 'reservas/byspace/:idSpace', component: ReservationList, canActivate: [publicadorGuard]},
+    {path: 'clientes/:idClient/resenas', component: ClientRatingList, canActivate: [logInGuard]},
     {path: 'perfil', component: UserProfile, canActivate: [logInGuard]},
     {path: 'perfil/editar', component: UserEdit, canActivate: [logInGuard], canDeactivate: [formularioGuard]},
     {path: 'notificaciones', component: NotificationList, canActivate: [logInGuard]},

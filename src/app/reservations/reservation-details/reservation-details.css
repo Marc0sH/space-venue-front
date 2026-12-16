@@ -162,6 +162,22 @@
     color: var(--theme-text);
 }
 
+.reviews-button {
+    margin-top: 1rem;
+    padding: 0.65rem 1rem;
+    border: 1px solid var(--theme-border);
+    border-radius: 9999px;
+    background-color: var(--theme-surface-raised);
+    color: var(--theme-text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.reviews-button:hover {
+    border-color: var(--theme-accent);
+}
+
 .services {
     margin-top: 1.5rem;
     padding-top: 1.25rem;
