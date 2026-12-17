@@ -109,15 +109,40 @@
         <p><strong>Nombre:</strong> {{ reservation.value()?.consumer?.firstname }}</p>
         <p><strong>Apellido:</strong> {{ reservation.value()?.consumer?.lastname }}</p>
         <p><strong>Email:</strong> {{ reservation.value()?.consumer?.email }}</p>
-      </section>
-      @if (reservation.value(); as r) {
-        @if (r.consumer.idConsumer != null) {
-          <section class="space-details" aria-label="Calificaciones privadas del cliente">
-            <h3>Calificaciones privadas del cliente</h3>
-            <app-client-rating-list [idClient]="r.consumer.idConsumer"></app-client-rating-list>
-          </section>
+        @if (reservation.value()?.consumer?.idConsumer; as idClient) {
+          <button
+            class="reviews-button"
+            type="button"
+            [routerLink]="['/clientes', idClient, 'resenas']"
+            [queryParams]="{ name: clientName() }"
+          >
+            Ver reseñas de otros oferentes
+          </button>
         }
+      </section>
+    }
+
+    @if (esDuenio() && hasExistingRating()) {
+      @if (existingClientRating(); as rating) {
+        <section class="space-details" aria-label="Tu reseña del cliente">
+          <h3>Tu reseña del cliente</h3>
+          <app-client-rating-card
+            [clientRating]="rating"
+            (changed)="onExistingRatingChanged()"
+          ></app-client-rating-card>
+        </section>
       }
+    } @else if (esDuenio() && ratingLookupError()) {
+      <p class="detail-message fail" role="alert">
+        No se pudo comprobar si ya existe una reseña para este cliente.
+      </p>
+    } @else if (esDuenio() && ratingLookupStatus() === 'searching') {
+      <p class="detail-message">Comprobando si ya existe una calificación...</p>
+    } @else if (esDuenio() && ratingLookupStatus() === 'not-found') {
+      <p class="detail-message">
+        No hay una calificación activa para mostrar. Si ya calificaste a este cliente y la diste de
+        baja, no se puede crear otra; el servidor rechazará el alta.
+      </p>
     }
 
     @if (esCliente()) {
@@ -156,13 +181,13 @@
       </div>
     </section>
 
-    <!-- Muestra el formulario solo al oferente dueño de la reserva completada -->
+    <!-- Muestra el formulario solo al oferente dueño en un estado que permite reseñar -->
     @if (puedeCalificar()) {
       @if (reservation.value(); as r) {
         <app-client-rating-form
           [idReservation]="r.id"
           [idProvider]="r.space.consumerOwner.idConsumer"
-          (saved)="ratingSubmitted.set(true)"
+          (saved)="onRatingSaved()"
         >
         </app-client-rating-form>
       }

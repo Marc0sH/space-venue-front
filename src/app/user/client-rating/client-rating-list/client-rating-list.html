@@ -1,4 +1,6 @@
 <section class="client-rating-list" aria-label="Calificaciones del cliente">
+  <h2>{{ title() }}</h2>
+
   @if (summary.hasValue() && summary.value().total > 0) {
     <p class="rating-summary">
       Promedio: {{ summary.value().average | number: '1.1-2' }} / 5
@@ -12,7 +14,11 @@
   <app-comment-filter [isAdminFilter]="true" (filtersChanged)="changeFilters($event)"></app-comment-filter>
 
   @if (listClientRatings.error()) {
-    <p class="list-message error" role="alert">No se pudieron cargar las calificaciones.</p>
+    @if (accessDenied()) {
+      <p class="list-message error" role="alert">No tenés permiso para ver estas reseñas.</p>
+    } @else {
+      <p class="list-message error" role="alert">No se pudieron cargar las calificaciones.</p>
+    }
   } @else if (listClientRatings.isLoading()) {
     <p class="list-message" role="status">Cargando calificaciones...</p>
   } @else if (listClientRatings.hasValue()) {
@@ -20,6 +26,7 @@
       @for (rating of ratings(); track rating.idClientRating) {
         <app-client-rating-card
           [clientRating]="rating"
+          [showClientName]="isOffererListing()"
           (changed)="onRatingChanged()"
         ></app-client-rating-card>
       } @empty {

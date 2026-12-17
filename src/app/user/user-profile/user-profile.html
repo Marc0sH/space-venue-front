@@ -178,9 +178,24 @@
       <h2>Comentarios realizados</h2>
       <app-user-comments-list [idUser]="idUser"></app-user-comments-list>
     </section>
-    <section class="card-comments">
-      <h2>Calificaciones recibidas como cliente</h2>
-      <app-client-rating-list [idClient]="+idUser"></app-client-rating-list>
-    </section>
+    @if (perfil.value(); as u) {
+      @if (u.credentials.rol === 'ROLE_CLIENT') {
+        <section class="card-comments">
+          <h2>Calificaciones recibidas como cliente</h2>
+          <app-client-rating-list
+            [idClient]="u.idConsumer"
+            [name]="u.firstname + ' ' + u.lastname"
+          ></app-client-rating-list>
+        </section>
+      } @else if (u.credentials.rol === 'ROLE_OFFERER') {
+        <section class="card-comments">
+          <h2>Calificaciones realizadas como oferente</h2>
+          <app-client-rating-list
+            [idOfferer]="u.idConsumer"
+            [name]="u.firstname + ' ' + u.lastname"
+          ></app-client-rating-list>
+        </section>
+      }
+    }
   }
 }

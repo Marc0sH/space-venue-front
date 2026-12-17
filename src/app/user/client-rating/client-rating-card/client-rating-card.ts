@@ -1,5 +1,4 @@
 import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormField, form, max, maxLength, min, required } from '@angular/forms/signals';
 import { Session } from '../../../auth/session/session';
@@ -7,28 +6,26 @@ import { FormErrorMessage } from '../../../common/form-error-message/form-error-
 import { mensajeDeError } from '../../../common/http-error';
 import { ToastService } from '../../../common/toast-service';
 import { ClienteRating, ClienteRatingNew, ClienteRatingUpdate } from '../../../models/ClienteRating';
-import { Reservation } from '../../../reservations/reservation';
 import { ClientRating } from '../client-rating';
 
 @Component({
-  imports: [DatePipe, RouterLink, FormField, FormErrorMessage],
+  imports: [DatePipe, FormField, FormErrorMessage],
   selector: 'app-client-rating-card',
   styleUrl: './client-rating-card.css',
   templateUrl: './client-rating-card.html',
 })
 export class ClientRatingCard {
-  private readonly reservationService = inject(Reservation);
   private readonly clientRatingService = inject(ClientRating);
   private readonly session = inject(Session);
   private readonly toastService = inject(ToastService);
 
   readonly clientRating = input.required<ClienteRating>();
+  readonly showClientName = input(false);
   // El listado vuelve a consultar los datos para reflejar cambios en la tarjeta y en el promedio.
   readonly changed = output<void>();
 
   // La calificación solo guarda el id de la reserva; el recurso obtiene sus datos asociados.
   readonly reservationId = computed(() => String(this.clientRating().idReservation));
-  readonly reservationData = this.reservationService.getReservation(this.reservationId);
 
   // Solo el oferente que hizo la calificación puede modificarla o darla de baja (el back solo devuelve activas).
   readonly canManage = computed(

@@ -1,28 +1,4 @@
 <article class="card">
-  @if (reservationData.error()) {
-    <p class="reservation-message error" role="alert">
-      No se pudieron cargar los datos de la reserva.
-    </p>
-  } @else if (reservationData.isLoading()) {
-    <p class="reservation-message" role="status">Cargando datos de la reserva...</p>
-  } @else if (reservationData.hasValue()) {
-    <h3 class="card-title">
-      {{ reservationData.value().title }}
-      @if (!clientRating().isActive) {
-        <span class="status-badge">Dada de baja</span>
-      }
-    </h3>
-    <p class="space-name">
-      Espacio:
-      <a class="space-link" [routerLink]="['/espacios', reservationData.value().space.idSpace]">{{
-        reservationData.value().space.nameSpace
-      }}</a>
-    </p>
-    <p class="reservation-date">
-      Fecha de la reserva: {{ reservationData.value().fromDate | date: 'dd/MM/yyyy' }}
-    </p>
-  }
-
   @if (editing()) {
     <form class="edit-form" (submit)="saveChanges($event)" [attr.aria-busy]="saving()">
       <div class="form-field">
@@ -62,6 +38,11 @@
     <p class="rating-score">
       Calificación: <strong>{{ clientRating().score }} / 5</strong>
     </p>
+    @if (showClientName()) {
+      <p class="rating-offerer"><strong>Cliente:</strong> {{ clientRating().clientName }}</p>
+    } @else {
+      <p class="rating-offerer"><strong>Oferente:</strong> {{ clientRating().offererName }}</p>
+    }
     <p class="rating-comment">
       <strong>Comentario:</strong> {{ clientRating().privateComment || 'Sin comentario.' }}
     </p>

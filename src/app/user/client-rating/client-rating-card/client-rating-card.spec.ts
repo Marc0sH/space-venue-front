@@ -58,6 +58,7 @@ describe('ClientRatingCard', () => {
       idClient: 2,
       clientName: 'Ana Pérez',
       idOfferer: 3,
+      offererName: 'Carlos Gómez',
       score: 5,
       privateComment: 'Cliente puntual',
       createdAt: '2026-03-16T12:00:00',
@@ -77,8 +78,17 @@ describe('ClientRatingCard', () => {
 
     expect(text).toContain('Cumpleaños');
     expect(text).toContain('Salón de eventos');
+    expect(text).toContain('Carlos Gómez');
     expect(text).toContain('5 / 5');
     expect(text).toContain('16/03/2026');
+  });
+
+  it('shows the reviewed client when the card is used in an offerer profile', () => {
+    fixture.componentRef.setInput('showClientName', true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Cliente: Ana Pérez');
+    expect(fixture.nativeElement.textContent).not.toContain('Oferente: Carlos Gómez');
   });
 
   it('updates the rating with the original reservation id', () => {
@@ -112,6 +122,7 @@ describe('ClientRatingCard', () => {
       idClient: 2,
       clientName: 'Ana Pérez',
       idOfferer: 99,
+      offererName: 'Otra oferente',
       score: 5,
       privateComment: 'Cliente puntual',
       createdAt: '2026-03-16T12:00:00',
