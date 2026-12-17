@@ -1,4 +1,5 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Reservation } from '../reservation';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Session } from '../../auth/session/session';
@@ -10,7 +11,7 @@ import { RouterLink } from '@angular/router';
 import { ClientRatingForm } from '../../user/client-rating/client-rating-form/client-rating-form';
 import { ClientRating as ClientRatingService } from '../../user/client-rating/client-rating';
 import { ClientRatingCard } from '../../user/client-rating/client-rating-card/client-rating-card';
-import { HttpErrorResponse } from '@angular/common/http';
+import { ClienteRating } from '../../models/ClienteRating';
 
 @Component({
   imports: [DatePipe, CurrencyPipe, RouterLink, ClientRatingForm, ClientRatingCard],
@@ -28,6 +29,10 @@ export class ReservationDetails {
   protected readonly isUpdating = signal(false);
   protected readonly actionError = signal('');
   protected readonly ratingSubmitted = signal(false);
+  protected readonly existingClientRating = signal<ClienteRating | null>(null);
+  protected readonly ratingLookupStatus = signal<
+    'idle' | 'searching' | 'found' | 'not-found' | 'error'
+  >('idle');
 
   readonly reservation = this.reservationService.getReservation(this.idReservation);
   readonly serviceSelected = this.reservationService.getServicesSelected(this.idReservation);
@@ -74,16 +79,37 @@ export class ReservationDetails {
   readonly clientRating = this.clientRatingService.getClientRatingByReservationId(() =>
     this.esDuenio() && this.reservation.hasValue() ? this.reservation.value().id : undefined,
   );
-  protected readonly ratingNotFound = computed(() => {
+  private readonly ratingLookupEffect = effect(() => {
+    if (!this.esDuenio() || !this.reservation.hasValue()) {
+      this.existingClientRating.set(null);
+      this.ratingLookupStatus.set('idle');
+      return;
+    }
+
+    if (this.clientRating.isLoading()) {
+      this.ratingLookupStatus.set('searching');
+      return;
+    }
+
     const error = this.clientRating.error();
-    return error instanceof HttpErrorResponse && error.status === 404;
+    if (error) {
+      this.existingClientRating.set(null);
+      this.ratingLookupStatus.set(
+        error instanceof HttpErrorResponse && error.status === 404 ? 'not-found' : 'error',
+      );
+      return;
+    }
+
+    if (!this.clientRating.hasValue()) {
+      this.ratingLookupStatus.set('searching');
+      return;
+    }
+
+    this.existingClientRating.set(this.clientRating.value());
+    this.ratingLookupStatus.set(this.clientRating.value() ? 'found' : 'not-found');
   });
-  protected readonly ratingLookupError = computed(
-    () => !!this.clientRating.error() && !this.ratingNotFound(),
-  );
-  protected readonly hasExistingRating = computed(
-    () => this.clientRating.hasValue() && !!this.clientRating.value(),
-  );
+  protected readonly ratingLookupError = computed(() => this.ratingLookupStatus() === 'error');
+  protected readonly hasExistingRating = computed(() => this.ratingLookupStatus() === 'found');
 
   // Solo el oferente dueño puede calificar después de que la reserva alcance un estado final.
   protected readonly puedeCalificar = computed(() => {
@@ -97,12 +123,19 @@ export class ReservationDetails {
       reservation.consumer.idConsumer != null &&
       reservation.space.consumerOwner?.idConsumer != null &&
       !this.hasExistingRating() &&
-      (this.clientRating.hasValue() || this.ratingNotFound())
+      this.ratingLookupStatus() === 'not-found'
     );
   });
 
   protected onRatingSaved(): void {
     this.ratingSubmitted.set(true);
+    this.ratingLookupStatus.set('searching');
+    this.clientRating.reload();
+  }
+
+  protected onExistingRatingChanged(): void {
+    this.ratingSubmitted.set(true);
+    this.ratingLookupStatus.set('searching');
     this.clientRating.reload();
   }
 

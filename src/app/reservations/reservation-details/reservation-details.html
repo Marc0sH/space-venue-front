@@ -123,18 +123,25 @@
     }
 
     @if (esDuenio() && hasExistingRating()) {
-      @if (clientRating.value(); as rating) {
+      @if (existingClientRating(); as rating) {
         <section class="space-details" aria-label="Tu reseña del cliente">
           <h3>Tu reseña del cliente</h3>
           <app-client-rating-card
             [clientRating]="rating"
-            (changed)="clientRating.reload()"
+            (changed)="onExistingRatingChanged()"
           ></app-client-rating-card>
         </section>
       }
     } @else if (esDuenio() && ratingLookupError()) {
       <p class="detail-message fail" role="alert">
-        No se pudo comprobar si ya existe una reseña para esta reserva.
+        No se pudo comprobar si ya existe una reseña para este cliente.
+      </p>
+    } @else if (esDuenio() && ratingLookupStatus() === 'searching') {
+      <p class="detail-message">Comprobando si ya existe una calificación...</p>
+    } @else if (esDuenio() && ratingLookupStatus() === 'not-found') {
+      <p class="detail-message">
+        No hay una calificación activa para mostrar. Si ya calificaste a este cliente y la diste de
+        baja, no se puede crear otra; el servidor rechazará el alta.
       </p>
     }
 

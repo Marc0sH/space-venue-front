@@ -9,9 +9,12 @@ import { ToastService } from '../../common/toast-service';
 import { ClientRating as ClientRatingService } from '../../user/client-rating/client-rating';
 import { Reservation } from '../reservation';
 import { ReservationDetails } from './reservation-details';
+import { ClienteRating } from '../../models/ClienteRating';
 
 describe('ReservationDetails', () => {
   let fixture: ComponentFixture<ReservationDetails>;
+  let clientRatingValue: WritableSignal<ClienteRating | undefined>;
+  let ratingLookupError: WritableSignal<unknown>;
   type ReservationFixture = {
     id: number;
     title: string;
@@ -75,13 +78,16 @@ describe('ReservationDetails', () => {
       isLoading: signal(false),
       error: signal(undefined),
     };
+    clientRatingValue = signal<ClienteRating | undefined>(undefined);
+    ratingLookupError = signal<unknown>(undefined);
     const clientRatingResource = {
-      value: signal(undefined),
-      hasValue: signal(false),
+      value: clientRatingValue,
+      hasValue: computed(() => clientRatingValue() !== undefined),
       isLoading: signal(false),
-      error: signal(new HttpErrorResponse({ status: 404 })),
+      error: ratingLookupError,
       reload: vi.fn(),
     };
+    ratingLookupError.set(new HttpErrorResponse({ status: 404 }));
 
     await TestBed.configureTestingModule({
       imports: [ReservationDetails],
@@ -96,7 +102,9 @@ describe('ReservationDetails', () => {
         },
         {
           provide: ClientRatingService,
-          useValue: { getClientRatingByReservationId: vi.fn(() => clientRatingResource) },
+          useValue: {
+            getClientRatingByReservationId: vi.fn(() => clientRatingResource),
+          },
         },
         { provide: Session, useValue: { session: sessionUser } },
         { provide: ToastService, useValue: { success: vi.fn(), warning: vi.fn() } },
@@ -118,6 +126,46 @@ describe('ReservationDetails', () => {
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('app-client-rating-form')).toBeTruthy();
     }
+  });
+
+  it('shows an existing rating returned for this client and offerer instead of the create form', () => {
+    const existingRating: ClienteRating = {
+      idClientRating: 3,
+      idReservation: 12,
+      idClient: 20,
+      clientName: 'Ana Pérez',
+      idOfferer: 10,
+      offererName: 'Carlos Gómez',
+      score: 4,
+      privateComment: 'Buena experiencia',
+      createdAt: '2026-03-15T12:00:00',
+      updatedAt: '2026-03-15T12:00:00',
+      isActive: true,
+    };
+    ratingLookupError.set(undefined);
+    clientRatingValue.set(existingRating);
+
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-client-rating-form')).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-client-rating-card')).toBeTruthy();
+  });
+
+  it('keeps the form available after a 404 but warns that the pair may have an inactive rating', () => {
+    expect(fixture.nativeElement.querySelector('app-client-rating-form')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain(
+      'Si ya calificaste a este cliente y la diste de baja, no se puede crear otra',
+    );
+  });
+
+  it('does not allow a new rating when checking the client ratings fails', () => {
+    ratingLookupError.set(new HttpErrorResponse({ status: 500 }));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-client-rating-form')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain(
+      'No se pudo comprobar si ya existe una reseña para este cliente.',
+    );
   });
 
   it('does not allow a client or another user to review the reservation client', () => {

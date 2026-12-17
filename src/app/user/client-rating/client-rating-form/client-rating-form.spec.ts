@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { Session } from '../../../auth/session/session';
 import { ToastService } from '../../../common/toast-service';
@@ -45,5 +46,23 @@ describe('ClientRatingForm', () => {
     component.onSubmit(new Event('submit'));
 
     expect(postClientRating).not.toHaveBeenCalled();
+  });
+
+  it('shows the backend rejection when a rating already exists for the client and offerer', () => {
+    postClientRating.mockReturnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 409,
+            error: { mensaje: 'Ya existe una calificación para este cliente.' },
+          }),
+      ),
+    );
+
+    component.onSubmit(new Event('submit'));
+
+    expect(component.error()).toBe(
+      'No se pudo publicar la calificación: Ya existe una calificación para este cliente.',
+    );
   });
 });

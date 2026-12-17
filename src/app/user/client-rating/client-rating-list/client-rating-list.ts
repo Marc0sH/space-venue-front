@@ -55,7 +55,7 @@ export class ClientRatingList {
         ? `Reseñas realizadas por ${targetName}`
         : 'Reseñas realizadas por el oferente';
     }
-    return targetName ? `Reseñas de ${targetName}` : 'Reseñas del cliente';
+    return targetName ? `Reseñas hacia ${targetName}` : 'Reseñas del cliente';
   });
   readonly accessDenied = computed(() => {
     const error = this.listClientRatings.error();
