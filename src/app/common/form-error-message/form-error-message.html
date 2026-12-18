@@ -1,5 +1,5 @@
 @if(campo().touched() && campo().invalid()){
     @for(e of campo().errors(); track e){
-        <p class="error"> {{e.message}} </p>
+        <p class="error"> {{ mensaje(e) }} </p>
     }
 }

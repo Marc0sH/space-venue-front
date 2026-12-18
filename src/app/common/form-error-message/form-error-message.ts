@@ -1,5 +1,9 @@
 import { Component, input } from '@angular/core';
-import { FieldState } from '@angular/forms/signals';
+import { FieldState, ValidationError } from '@angular/forms/signals';
+
+const MENSAJES_POR_DEFECTO: Record<string, string> = {
+  parse: 'Ingresá un número válido',
+};
 
 @Component({
   imports: [],
@@ -9,4 +13,8 @@ import { FieldState } from '@angular/forms/signals';
 })
 export class FormErrorMessage {
   campo = input.required<FieldState<unknown>>()
+
+  mensaje(error: ValidationError): string {
+    return error.message || MENSAJES_POR_DEFECTO[error.kind] || 'Valor inválido';
+  }
 }
