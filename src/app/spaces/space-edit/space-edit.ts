@@ -91,8 +91,8 @@ export class SpaceEdit {
     maxLength(path.nameSpace, 100, { message: 'El nombre del espacio no puede exceder los 100 caracteres' });
     required(path.description, { message: 'La descripción del espacio es obligatoria' });
     maxLength(path.description, 250, { message: 'La descripción excede el máximo de caracteres' });
-    required(path.basePrice, { message: 'El precio base es obligatorio' });
-    min(path.basePrice, 1, { message: 'El precio base debe ser mayor a 0' });
+    required(path.basePrice, { message: 'El precio por hora es obligatorio' });
+    min(path.basePrice, 1, { message: 'El precio por hora debe ser mayor a 0' });
     required(path.bufferTime, { message: 'El tiempo de receso es obligatorio' });
     min(path.bufferTime, 1, { message: 'El tiempo de receso debe ser mayor a 0' });
     //Reglas de reserva (opcionales): duración mínima/máxima y horario diario

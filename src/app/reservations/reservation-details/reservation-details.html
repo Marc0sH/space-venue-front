@@ -157,7 +157,7 @@
       <h3>Detalles del espacio</h3>
       <p><strong>Nombre:</strong> {{ reservation.value()?.space?.nameSpace }}</p>
       <p><strong>Descripción:</strong> {{ reservation.value()?.space?.description }}</p>
-      <p><strong>Precio base:</strong> ${{ reservation.value()?.space?.basePrice }}</p>
+      <p><strong>Precio por hora:</strong> ${{ reservation.value()?.space?.basePrice }}</p>
       @if (hoursReservation() !== null) {
         <p><strong>Cantidad de horas:</strong> {{ hoursReservation() }}</p>
       }
