@@ -54,9 +54,9 @@ mostrarFormServicio = signal(false)
     maxLength(path.nameSpace, 100, { message: 'El nombre del espacio no puede exceder los 100 caracteres' });
     required(path.description, { message: 'La descripcion es obligatoria' });
     maxLength(path.description, 250, { message: 'La descripcion excede el maximo de caracteres' });
-    required(path.basePrice, { message: 'El precio base es obligatorio' });
+    required(path.basePrice, { message: 'El precio por hora es obligatorio' });
     //Mismos mínimos que la edición y que el back (@Positive)
-    min(path.basePrice, 1, { message: 'El precio base debe ser mayor a 0' });
+    min(path.basePrice, 1, { message: 'El precio por hora debe ser mayor a 0' });
     required(path.bufferTime, { message: 'El tiempo de receso es obligatorio' });
     min(path.bufferTime, 1, { message: 'El tiempo de receso debe ser mayor a 0' });
     //Reglas de reserva (opcionales): duración mínima/máxima y horario diario
