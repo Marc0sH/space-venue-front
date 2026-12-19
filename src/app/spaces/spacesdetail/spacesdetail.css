@@ -288,11 +288,7 @@
 @media (min-width: 1024px) {
   .detail-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
   .detail-main { grid-column: span 8; }
-  .detail-aside {
-    grid-column: span 4;
-    position: sticky;
-    top: 7rem;
-  }
+  .detail-aside { grid-column: span 4; }
 }
 
 .detail-main {
