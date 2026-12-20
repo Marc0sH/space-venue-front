@@ -261,7 +261,16 @@
               }
             </button>
           } @else if (s.isActive && s.ownerAvailable !== false) {
-            <app-reservation-create [idSpace]="id()"></app-reservation-create>
+            <button class="reserve-button" type="button" (click)="openReservationModal()">
+              <span>Solicitar Reserva</span>
+              <span class="material-symbols-outlined">arrow_forward</span>
+            </button>
+            <app-reservation-modal
+              [idSpace]="id()"
+              [open]="reservationModalOpen()"
+              [initialDate]="reservationInitialDate()"
+              (closed)="closeReservationModal()">
+            </app-reservation-modal>
           } @else {
             <button class="reserve-button unavailable" type="button" disabled>No disponible</button>
           }

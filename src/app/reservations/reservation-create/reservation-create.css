@@ -11,6 +11,11 @@
   background-color: transparent;
 }
 
+:host-context(.reservation-modal-content) {
+  padding: 0;
+  background-color: transparent;
+}
+
 .reservation-create-container {
   --primary: #00667f;
   --primary-hover: #2f7f99;
@@ -37,6 +42,19 @@
   border: 0;
   background-color: transparent;
   box-shadow: none;
+}
+
+:host-context(.reservation-modal-content) .reservation-create-container {
+  max-width: none;
+  padding: 1.25rem;
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+:host-context(.reservation-modal-content) .reservation-create-container h2,
+:host-context(.reservation-modal-content) .form-intro {
+  display: none;
 }
 
 .reservation-create-container h2 {
@@ -399,6 +417,10 @@ fieldset.form-group {
 @media (max-width: 480px) {
   :host {
     padding: 1.5rem 0.75rem;
+  }
+
+  :host-context(.reservation-modal-content) {
+    padding: 0;
   }
 
   .reservation-create-container {
